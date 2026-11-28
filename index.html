@@ -280,6 +280,11 @@ body.spawn-pick-mode #map { cursor:crosshair !important; }
 .admin-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
 .admin-actions .sel, .admin-card textarea, .admin-card input, .admin-card select { width:100%; }
 .admin-card textarea { min-height:92px; resize:vertical; }
+.admin-metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+.admin-metric { padding:10px; border:1px solid var(--border); border-radius:9px; background:var(--bg); text-align:center; }
+.admin-metric strong { display:block; color:var(--accent); font:700 18px var(--mono); }
+.admin-metric span { color:var(--txt-3); font-size:10px; }
+.admin-danger { border-color:rgba(255,102,127,.35); color:var(--red); }
 .admin-status {
   display:inline-flex; align-items:center; gap:8px;
   font:700 12px var(--mono); color:var(--green);
@@ -1158,6 +1163,14 @@ html[data-theme="light"] .target-block-label { background:rgba(248,251,253,.94);
             <button id="openSiteBtn" type="button" class="sel">Открыть сайт</button>
           </div>
         </article>
+        <article class="admin-card">
+          <h3>Мониторинг</h3>
+          <div class="admin-metrics">
+            <div class="admin-metric"><strong id="adminTargetCount">0</strong><span>Целей</span></div>
+            <div class="admin-metric"><strong id="adminDimapCount">0</strong><span>Dimap</span></div>
+            <div class="admin-metric"><strong id="adminAviacontrolCount">0</strong><span>Aviacontrol</span></div>
+          </div>
+        </article>
         <article class="admin-card admin-card-wide">
           <h3>Текст сверху карты</h3>
           <input id="adminNoticeInput" type="text" maxlength="160" class="sel" placeholder="Текст объявления">
@@ -1180,7 +1193,19 @@ html[data-theme="light"] .target-block-label { background:rgba(248,251,253,.94);
             <button id="refreshStateBtn" type="button" class="sel">Обновить состояние</button>
             <button id="copyStateBtn" type="button" class="sel">Копировать JSON</button>
             <button id="reloadSiteBtn" type="button" class="sel">Обновить карту</button>
+            <button id="refreshFeedsBtn" type="button" class="sel">Обновить источники</button>
+            <button id="resetViewBtn" type="button" class="sel">Сбросить вид карты</button>
+            <button id="toggleUiBtnAdmin" type="button" class="sel">Скрыть интерфейс</button>
+            <button id="toggleThemeBtn" type="button" class="sel">Сменить тему</button>
+            <button id="exportDiagnosticsBtn" type="button" class="sel">Экспорт диагностики</button>
             <button id="adminLogoutBtn" type="button" class="sel">Выйти</button>
+          </div>
+        </article>
+        <article class="admin-card">
+          <h3>Очистка данных</h3>
+          <div class="admin-actions">
+            <button id="clearTargetsBtn" type="button" class="sel admin-danger">Удалить цели с карты</button>
+            <button id="clearLocalDataBtn" type="button" class="sel admin-danger">Очистить локальную историю</button>
           </div>
         </article>
         <article class="admin-card admin-card-wide">
@@ -5083,6 +5108,90 @@ async function refreshSiteControl() {
             console.error(error);
         }
     };
+    document.getElementById("refreshFeedsBtn").onclick = async function () {
+        addLog("Обновление источников запущено");
+        await Promise.allSettled([
+            typeof fetchDimapTargets === "function" ? fetchDimapTargets() : Promise.resolve(),
+            typeof fetchAviacontrolTargets === "function" ? fetchAviacontrolTargets() : Promise.resolve()
+        ]);
+        addLog("Источники обновлены");
+    };
+    document.getElementById("resetViewBtn").onclick = function () {
+        if (typeof resetMapToUkraine === "function") resetMapToUkraine();
+        addLog("Вид карты сброшен");
+    };
+    document.getElementById("toggleUiBtnAdmin").onclick = function () {
+        document.body.classList.toggle("ui-hidden");
+        const hidden = document.body.classList.contains("ui-hidden");
+        const restore = document.getElementById("restoreUiBtn");
+        if (restore) restore.classList.toggle("visible", hidden);
+        addLog(hidden ? "Интерфейс скрыт" : "Интерфейс показан");
+    };
+    document.getElementById("toggleThemeBtn").onclick = function () {
+        const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+        if (typeof applyTheme === "function") applyTheme(next);
+        try { localStorage.setItem("vart_theme", next); } catch (error) {}
+        addLog("Тема изменена: " + (next === "dark" ? "темная" : "светлая"));
+    };
+    document.getElementById("clearTargetsBtn").onclick = function () {
+        if (!window.confirm("Удалить все live-цели с карты? Источники добавят их снова при следующем обновлении.")) return;
+        for (const flyer of flyers.slice()) removeFlyer(flyer, false);
+        flyers.splice(0, flyers.length);
+        if (typeof dimapById !== "undefined") dimapById.clear();
+        if (typeof aviacontrolById !== "undefined") aviacontrolById.clear();
+        addLog("Все цели удалены с карты");
+    };
+    document.getElementById("clearLocalDataBtn").onclick = function () {
+        if (!window.confirm("Очистить сохраненную траекторию и историю появления целей на этом устройстве?")) return;
+        try {
+            localStorage.removeItem("radar_traj_v1");
+            localStorage.removeItem("radar_seen_v1");
+            trajStore = {};
+            seenStore = {};
+        } catch (error) {}
+        addLog("Локальная история очищена");
+    };
+    document.getElementById("exportDiagnosticsBtn").onclick = function () {
+        const diagnostic = {
+            generatedAt: new Date().toISOString(),
+            state: lastState,
+            targets: flyers.map(function (flyer) {
+                const pos = flyer.marker ? flyer.marker.getLatLng() : null;
+                return {
+                    id: flyer.id,
+                    type: flyer.ev && (flyer.ev.type || flyer.templateId),
+                    channel: flyer.channel,
+                    lat: pos ? Number(pos.lat.toFixed(5)) : null,
+                    lng: pos ? Number(pos.lng.toFixed(5)) : null
+                };
+            }),
+            counts: {
+                all: flyers.length,
+                dimap: typeof dimapById !== "undefined" ? dimapById.size : 0,
+                aviacontrol: typeof aviacontrolById !== "undefined" ? aviacontrolById.size : 0
+            },
+            connection: document.getElementById("wsStatus") ? document.getElementById("wsStatus").className : ""
+        };
+        const blob = new Blob([JSON.stringify(diagnostic, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "vartovyi-diagnostics-" + new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-") + ".json";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        addLog("Диагностика экспортирована");
+    };
+    setInterval(function () {
+        if (!authorized) return;
+        const targetCount = document.getElementById("adminTargetCount");
+        const dimapCount = document.getElementById("adminDimapCount");
+        const aviacontrolCount = document.getElementById("adminAviacontrolCount");
+        if (targetCount) targetCount.textContent = String(flyers.length);
+        if (dimapCount) dimapCount.textContent = String(typeof dimapById !== "undefined" ? dimapById.size : 0);
+        if (aviacontrolCount) aviacontrolCount.textContent = String(typeof aviacontrolById !== "undefined" ? aviacontrolById.size : 0);
+    }, 1000);
     document.getElementById("reloadSiteBtn").onclick = function () { location.reload(); };
     document.getElementById("adminLogoutBtn").onclick = function () {
         authorized = false;
