@@ -5568,10 +5568,15 @@ const AVIACONTROL_POLL_MS = 5000;
 const aviacontrolById = new Map();
 let aviacontrolFetching = false;
 const AVIACONTROL_ALLOWED = new Set([
+    "aircraft", "strike_uav", "parcel", "jet_uav",
     "kab", "fpv", "recon_uav", "molniya",
     "cruise", "ballistic", "fast_target"
 ]);
 const AVIACONTROL_TYPE_MAP = {
+    aircraft: "su34",
+    strike_uav: "geran2",
+    parcel: "geran2",
+    jet_uav: "geran3",
     kab: "kab",
     fpv: "fpv",
     recon_uav: "orlan",
