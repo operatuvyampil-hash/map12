@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="uk" data-theme="dark" data-contrast="normal" data-motion="system">
+<html lang="uk" data-theme="dark" data-contrast="normal" data-motion="system" data-winter="true" data-snowfall="on">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#07121b">
-<title>Вартовий-Радар v7.5 — моніторинг повітряних загроз</title>
+<title>Вартовий-Радар v7.7 — моніторинг повітряних загроз</title>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -21,6 +21,7 @@
   --map-texture:rgba(255,181,71,.045);
   --radius:15px; --radius-sm:9px;
   --shadow:0 18px 48px rgba(0,0,0,.38);
+  --animation-speed:1;
   --mono:'IBM Plex Mono',Consolas,monospace;
   --sans:'Onest',system-ui,sans-serif;
   --info-color:#e5483b; --bar-h:56px;
@@ -49,14 +50,14 @@ html, body { width:100%; height:100%; overflow:hidden; font:13px/1.4 var(--sans)
 }
 body.dynamic-map #map::before {
   opacity:1;
-  animation:mapTextureDrift 18s linear infinite;
+  animation:mapTextureDrift calc(18s * var(--animation-speed)) linear infinite;
 }
 body.dynamic-map #map::after {
   background-image:
     linear-gradient(180deg, transparent 0 35%, rgba(167,139,250,.07) 49.8%, rgba(196,181,253,.16) 50%, rgba(167,139,250,.07) 50.2%, transparent 65%),
     radial-gradient(ellipse at 50% 45%, transparent 38%, var(--map-texture) 100%);
   background-size:100% 100%,100% 100%;
-  animation:mapScanner 8s linear infinite;
+  animation:mapScanner calc(8s * var(--animation-speed)) linear infinite;
 }
 #map::after {
   content:""; position:absolute; inset:0; z-index:250; pointer-events:none;
@@ -106,6 +107,41 @@ html[data-contrast="high"] :focus-visible { outline-color:#ffbf00 !important; }
     scroll-behavior:auto !important; transition-duration:.01ms !important;
   }
 }
+html[data-accent="cyan"] { --accent:#59e0d0; --accent-hover:#8bf0e3; --on-accent:#06221f; }
+html[data-accent="violet"] { --accent:#b99aff; --accent-hover:#d0bcff; --on-accent:#1c1036; }
+html[data-accent="green"] { --accent:#78d99a; --accent-hover:#a0e9b7; --on-accent:#0b2412; }
+html[data-theme="light"][data-accent="cyan"] { --accent:#087b72; --accent-hover:#065f58; --on-accent:#fff; }
+html[data-theme="light"][data-accent="violet"] { --accent:#7042b4; --accent-hover:#58328f; --on-accent:#fff; }
+html[data-theme="light"][data-accent="green"] { --accent:#287a42; --accent-hover:#1e6033; --on-accent:#fff; }
+html[data-winter="true"] {
+  --accent:#9ee7ff; --accent-hover:#c9f1ff; --on-accent:#102333;
+  --surface-texture:rgba(158,231,255,.035); --map-texture:rgba(158,231,255,.075);
+}
+html[data-theme="dark"][data-winter="true"] {
+  --bg:#08131c; --bg-2:#101e2a; --bg-3:#192c3a; --bg-hover:#263c4b;
+  --border:rgba(188,226,240,.15); --border-strong:rgba(188,226,240,.3);
+  --txt-2:#b8cbd5; --txt-3:#8198a5;
+}
+html[data-theme="light"][data-winter="true"] {
+  --bg:#eaf3f8; --bg-2:#f6fbff; --bg-3:#dbe9f1; --bg-hover:#cbdde8;
+  --border:rgba(45,83,104,.14); --border-strong:rgba(45,83,104,.28);
+  --txt:#172b38; --txt-2:#526d7c; --txt-3:#6f8794;
+  --accent:#287b9e; --accent-hover:#1e617f; --on-accent:#fff;
+  --surface-texture:rgba(40,123,158,.035); --map-texture:rgba(40,123,158,.065);
+}
+html[data-winter="true"] #map .leaflet-tile-pane {
+  filter:saturate(.76) hue-rotate(7deg) brightness(.94);
+}
+html[data-winter="true"] #map::after {
+  background-image:
+    linear-gradient(rgba(158,231,255,.018) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(158,231,255,.018) 1px, transparent 1px),
+    radial-gradient(ellipse at 50% 45%, transparent 34%, rgba(158,231,255,.1) 100%);
+  background-size:52px 52px,52px 52px,100% 100%;
+}
+html[data-density="compact"] .row { min-height:32px; padding:4px 0; }
+html[data-density="compact"] .group-title { padding-top:13px; }
+html[data-density="compact"] .panel-body { padding-bottom:14px; }
 html[data-motion="reduce"] *, html[data-motion="reduce"] *::before, html[data-motion="reduce"] *::after {
   animation-duration:.01ms !important; animation-iteration-count:1 !important;
   scroll-behavior:auto !important; transition-duration:.01ms !important;
@@ -159,6 +195,22 @@ html[data-motion="reduce"] *, html[data-motion="reduce"] *::before, html[data-mo
   0% { background-position:220% 0; }
   100% { background-position:-220% 0; }
 }
+@keyframes adminShellEnter {
+  from { opacity:0; transform:translateY(12px) scale(.985); }
+  to { opacity:1; transform:translateY(0) scale(1); }
+}
+@keyframes adminCardEnter {
+  from { opacity:0; transform:translateY(10px); }
+  to { opacity:1; transform:translateY(0); }
+}
+@keyframes adminMetricPulse {
+  0% { transform:scale(.94); }
+  60% { transform:scale(1.06); }
+  100% { transform:scale(1); }
+}
+@keyframes snowfallDrift {
+  to { background-position-y:240px; }
+}
 
 /* верхняя полоса */
 #topbar { position:fixed; top:0; left:0; right:0; height:var(--bar-h); z-index:1000; display:flex; align-items:stretch; background:var(--bg); border-bottom:1px solid var(--border-strong); transition:transform .22s ease; }
@@ -172,7 +224,7 @@ html[data-map-style="night"] .brand-name {
   background-size:220% 100%;
   background-clip:text; -webkit-background-clip:text;
   color:transparent;
-  animation:brandShimmer 5.5s linear infinite;
+  animation:brandShimmer calc(5.5s * var(--animation-speed)) linear infinite;
   text-shadow:none;
 }
 .brand-sub { font:400 11px var(--sans); color:var(--txt-3); }
@@ -181,7 +233,7 @@ html[data-map-style="night"] .brand-name {
   background-size:18px 18px;
 }
 .tb-ws { width:8px; height:8px; border-radius:50%; background:var(--green); transition:background .2s; }
-.tb-ws:not(.offline) { animation:statusPulse 2.4s ease-in-out infinite; }
+.tb-ws:not(.offline) { animation:statusPulse calc(2.4s * var(--animation-speed)) ease-in-out infinite; }
 .tb-ws.offline { background:var(--red); animation:blink 1s steps(2) infinite; }
 @keyframes blink { 50% { opacity:.25; } }
 .tb-stat { gap:8px; }
@@ -243,11 +295,12 @@ body.spawn-pick-mode #map { cursor:crosshair !important; }
 #adminLaunchBtn { color:var(--red); }
 #adminLaunchBtn:hover { color:#ff9baa; }
 #adminModal {
-  position:fixed; inset:0; z-index:10050;
+  position:fixed; inset:0; z-index:100100;
   display:none; background:rgba(5,8,13,.82);
   backdrop-filter:blur(18px); padding:18px;
 }
 #adminModal.open { display:block; }
+#adminModal.open .admin-shell { animation:adminShellEnter .32s ease-out both; }
 .admin-shell {
   width:100%; height:100%; overflow:hidden;
   display:grid; grid-template-rows:68px minmax(0,1fr);
@@ -274,6 +327,19 @@ body.spawn-pick-mode #map { cursor:crosshair !important; }
 .admin-card {
   min-width:0; padding:16px; background:var(--bg-2);
   border:1px solid var(--border); border-radius:14px;
+  transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease;
+}
+#adminModal.open .admin-card { animation:adminCardEnter .36s ease-out backwards; }
+#adminModal.open .admin-card:nth-child(2) { animation-delay:.04s; }
+#adminModal.open .admin-card:nth-child(3) { animation-delay:.08s; }
+#adminModal.open .admin-card:nth-child(4) { animation-delay:.12s; }
+#adminModal.open .admin-card:nth-child(5) { animation-delay:.16s; }
+#adminModal.open .admin-card:nth-child(6) { animation-delay:.2s; }
+#adminModal.open .admin-card:nth-child(7) { animation-delay:.24s; }
+#adminModal.open .admin-card:nth-child(8) { animation-delay:.28s; }
+#adminModal.open .admin-card:hover {
+  transform:translateY(-2px); border-color:var(--border-strong);
+  box-shadow:0 12px 28px rgba(0,0,0,.16);
 }
 .admin-card-wide { grid-column:span 2; }
 .admin-card h3 { margin-bottom:12px; font-size:12px; color:var(--accent); }
@@ -283,6 +349,7 @@ body.spawn-pick-mode #map { cursor:crosshair !important; }
 .admin-metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
 .admin-metric { padding:10px; border:1px solid var(--border); border-radius:9px; background:var(--bg); text-align:center; }
 .admin-metric strong { display:block; color:var(--accent); font:700 18px var(--mono); }
+.admin-metric strong.updated { animation:adminMetricPulse .3s ease-out; }
 .admin-metric span { color:var(--txt-3); font-size:10px; }
 .admin-danger { border-color:rgba(255,102,127,.35); color:var(--red); }
 .admin-status {
@@ -290,8 +357,33 @@ body.spawn-pick-mode #map { cursor:crosshair !important; }
   font:700 12px var(--mono); color:var(--green);
 }
 .admin-status.closed { color:var(--red); }
+.admin-status.unavailable { color:var(--amber); }
 .admin-status-dot { width:8px; height:8px; border-radius:50%; background:currentColor; }
 .admin-log { max-height:170px; overflow:auto; color:var(--txt-2); font:11px/1.7 var(--mono); }
+#snowfall {
+  position:fixed; inset:0; z-index:20; overflow:hidden; pointer-events:none;
+  opacity:.44; transition:opacity .2s ease;
+}
+html[data-motion="reduce"] #snowfall { opacity:.2; }
+#snowfall .snow-layer {
+  position:absolute; inset:0; display:block;
+  background-image:
+    radial-gradient(2px 2px at 28px 42px,rgba(236,249,255,.82) 98%,transparent),
+    radial-gradient(1.5px 1.5px at 112px 86px,rgba(236,249,255,.7) 98%,transparent),
+    radial-gradient(2px 2px at 190px 160px,rgba(236,249,255,.76) 98%,transparent),
+    radial-gradient(1px 1px at 72px 205px,rgba(236,249,255,.58) 98%,transparent);
+  background-size:240px 240px;
+  animation:snowfallDrift calc(16s * var(--animation-speed)) linear infinite;
+}
+#snowfall .snow-layer:nth-child(2) {
+  opacity:.62; transform:scale(1.35); background-position-x:60px;
+  animation-duration:calc(24s * var(--animation-speed));
+}
+#snowfall .snow-layer:nth-child(3) {
+  opacity:.35; transform:scale(1.8); background-position-x:120px;
+  animation-duration:calc(34s * var(--animation-speed));
+}
+html[data-snowfall="off"] #snowfall { display:none; }
 @media (max-width:900px) {
   #adminModal { padding:0; }
   .admin-shell { border:0; border-radius:0; }
@@ -310,6 +402,7 @@ body.spawn-pick-mode #map { cursor:crosshair !important; }
 }
 #globalSiteOverlay h2 { margin-bottom:10px; color:var(--red); font-size:20px; }
 #globalSiteOverlay p { color:var(--txt-2); }
+#adminClosedLaunchBtn { margin-top:18px; }
 #globalNoticeBanner {
   position:fixed; top:var(--bar-h); left:50%; z-index:998;
   display:none; max-width:min(680px,calc(100vw - 40px));
@@ -594,7 +687,7 @@ html[data-theme="light"] .alert-summary-level.yellow { color:#815400; }
 }
 #radarSweep.visible {
   opacity:.8;
-  animation:radarSweep 6s linear infinite;
+  animation:radarSweep calc(6s * var(--animation-speed)) linear infinite;
 }
 
 /* Без квадрата виділення / фокусу при кліку по району */
@@ -753,7 +846,7 @@ html[data-theme="light"] #floatingBtns { background:rgba(248,251,253,.92); }
 }
 html[data-theme="light"] .panel { background:rgba(248,251,253,.96); }
 #settingsPanel { left:12px; transform:translateX(calc(-100% - 20px)); }
-.panel.open { animation:panelEnter .28s ease-out; }
+.panel.open { animation:panelEnter calc(.28s * var(--animation-speed)) ease-out; }
 #settingsPanel.open { transform:none; }
 body.dynamic-map .app-notice.visible,
 body.dynamic-map #restoreUiBtn.visible,
@@ -1082,6 +1175,7 @@ html[data-theme="light"] .target-block-label { background:rgba(244,251,250,.88);
 <body>
 
 <div id="map"></div>
+<div id="snowfall" aria-hidden="true"><span class="snow-layer"></span><span class="snow-layer"></span><span class="snow-layer"></span></div>
 <div id="centerCrosshair" aria-hidden="true"><div class="ch-h"></div><div class="ch-v"></div></div>
 <div id="radarSweep" aria-hidden="true"></div>
 <div id="jsError"></div>
@@ -1093,6 +1187,7 @@ html[data-theme="light"] .target-block-label { background:rgba(244,251,250,.88);
   <div class="box">
     <h2>Сайт временно закрыт</h2>
     <p id="globalClosedText">Администрация временно ограничила доступ.</p>
+    <button id="adminClosedLaunchBtn" class="sel" type="button">Вход администратора</button>
   </div>
 </div>
 
@@ -1100,7 +1195,7 @@ html[data-theme="light"] .target-block-label { background:rgba(244,251,250,.88);
   <div class="brand">
     <span class="tb-ws" id="wsStatus" title="Зв'язок із сервером"></span>
     <span class="brand-name">Вартовий-Радар</span>
-    <span class="brand-sub">v7.5 · повітряні загрози</span>
+    <span class="brand-sub">v7.7 · повітряні загрози</span>
   </div>
   <div class="tb-stat"><span class="lbl">цілей</span><span class="val" id="tbTargets">0</span></div>
   <div class="tb-clock"><span class="t2">Київ</span><span class="t1" id="tbClock">--:--:--</span></div>
@@ -1182,6 +1277,10 @@ html[data-theme="light"] .target-block-label { background:rgba(244,251,250,.88);
     <div class="row" id="crosshairOpacityRow"><label>Прозорість перехрестя</label><input type="range" id="crosshairOpacityRange" class="rng" min="15" max="100" value="70" step="5"></div>
     <div class="row"><label>Назви районів при наведенні</label><div id="toggleRaionLabels" class="switch" role="switch" aria-label="Назви районів при наведенні" aria-checked="false" tabindex="0"></div></div>
     <div class="row"><label>Розмір об'єктів</label><input type="range" id="objectSizeRange" class="rng" min="60" max="160" value="100" step="5"></div>
+    <div class="group-title">Зимова атмосфера</div>
+    <div class="row"><label>Зимова тема</label><div id="toggleWinterMode" class="switch" role="switch" aria-label="Зимова тема" aria-checked="true" tabindex="0"></div></div>
+    <div class="row"><label>Легкий снігопад</label><div id="toggleSnowfall" class="switch" role="switch" aria-label="Легкий снігопад" aria-checked="true" tabindex="0"></div></div>
+    <p class="note">Сніг можна вимкнути будь-коли; він не заважає натисканням на карту.</p>
     <p class="note">Жовтий рівень — дронова небезпека, червоний — ракетна. Дані: alerts.in.ua</p>
 
     <div class="group-title">Водяний знак</div>
@@ -1198,12 +1297,27 @@ html[data-theme="light"] .target-block-label { background:rgba(244,251,250,.88);
     </div>
     <div class="row"><label for="mapStyleSelect">Стиль карти</label><select id="mapStyleSelect" class="sel"><option value="tactical">Тактичний янтарний</option><option value="night">Нічний контраст</option><option value="mono">Монохромний</option><option value="standard">Стандартний</option></select></div>
 
+    <div class="group-title">Тема і анімації</div>
+    <div class="row"><label for="themeModeSelect">Тема інтерфейсу</label><select id="themeModeSelect" class="sel"><option value="dark">Темна</option><option value="light">Світла</option></select></div>
+    <div class="row"><label for="accentColorSelect">Акцентний колір</label><select id="accentColorSelect" class="sel"><option value="amber">Янтарний</option><option value="cyan">Бірюзовий</option><option value="violet">Фіолетовий</option><option value="green">Зелений</option></select></div>
+    <div class="row"><label for="densityModeSelect">Щільність інтерфейсу</label><select id="densityModeSelect" class="sel"><option value="comfortable">Звичайна</option><option value="compact">Компактна</option></select></div>
+    <div class="row"><label for="animationSpeedRange">Швидкість ефектів</label><input type="range" id="animationSpeedRange" class="rng" min="60" max="140" value="100" step="5"><output id="animationSpeedValue" for="animationSpeedRange">100%</output></div>
+    <p class="note">Зменшення анімацій у налаштуваннях доступності має пріоритет над швидкістю ефектів.</p>
+
     <div class="group-title">Доступність</div>
     <div class="row"><label for="contrastMode">Контрастність</label><select id="contrastMode" class="sel"><option value="normal">Звичайна</option><option value="high">Підвищена</option></select></div>
     <div class="row"><label for="motionMode">Анімації</label><select id="motionMode" class="sel"><option value="system">Як у системі</option><option value="reduce">Зменшити</option><option value="full">Увімкнути</option></select></div>
     <p class="note">Клавіатура: Tab для переходу по елементах; сфокусуй карту, щоб переміщати її стрілками та змінювати масштаб клавішами +/−. Escape закриває панель.</p>
 
     <div class="group-title">Журнал оновлень</div>
+    <article class="release-note">
+      <div class="release-note-heading"><strong>Версія 7.7</strong><time datetime="2026-11-28">28.11.2026</time></div>
+      <p>Додано зимове оформлення, легкий керований снігопад і виправлено взаємодію з API адмін-панелі.</p>
+    </article>
+    <article class="release-note">
+      <div class="release-note-heading"><strong>Версія 7.6</strong><time datetime="2026-11-28">28.11.2026</time></div>
+      <p>Додано тему, кольори акценту, компактний режим, налаштування швидкості анімацій і нові ефекти адмін-панелі.</p>
+    </article>
     <article class="release-note">
       <div class="release-note-heading"><strong>Версія 7.5</strong><time datetime="2026-11-27">27.11.2026</time></div>
       <p>Додано три нові стилі карти, власний текст водяного знака, прозорість та щільність позначки й нові анімації інтерфейсу.</p>
@@ -1286,6 +1400,22 @@ html[data-theme="light"] .target-block-label { background:rgba(244,251,250,.88);
             <div class="admin-metric"><strong id="adminAviacontrolCount">0</strong><span>Aviacontrol</span></div>
           </div>
         </article>
+        <article class="admin-card">
+          <h3>Вид и анимация</h3>
+          <div class="row"><label for="adminThemeSelect">Тема</label><select id="adminThemeSelect" class="sel"><option value="dark">Темная</option><option value="light">Светлая</option></select></div>
+          <div class="row"><label for="adminAccentColorSelect">Акцент</label><select id="adminAccentColorSelect" class="sel"><option value="amber">Янтарный</option><option value="cyan">Бирюзовый</option><option value="violet">Фиолетовый</option><option value="green">Зеленый</option></select></div>
+          <div class="row"><label for="adminDensityModeSelect">Плотность</label><select id="adminDensityModeSelect" class="sel"><option value="comfortable">Обычная</option><option value="compact">Компактная</option></select></div>
+          <div class="row"><label for="adminMotionModeSelect">Анимации</label><select id="adminMotionModeSelect" class="sel"><option value="system">Как в системе</option><option value="reduce">Уменьшить</option><option value="full">Включить</option></select></div>
+          <div class="row"><label for="adminContrastModeSelect">Контраст</label><select id="adminContrastModeSelect" class="sel"><option value="normal">Обычный</option><option value="high">Высокий</option></select></div>
+          <div class="row"><label for="adminMapStyleSelect">Стиль карты</label><select id="adminMapStyleSelect" class="sel"><option value="tactical">Тактический</option><option value="night">Ночной</option><option value="mono">Монохромный</option><option value="standard">Стандартный</option></select></div>
+          <div class="row"><label for="adminAnimationSpeedRange">Скорость эффектов</label><input type="range" id="adminAnimationSpeedRange" class="rng" min="60" max="140" value="100" step="5"></div>
+          <div class="admin-actions" style="margin-top:8px">
+            <button id="adminToggleDynamicMapBtn" type="button" class="sel">Атмосфера карты: выкл.</button>
+            <button id="adminToggleRadarSweepBtn" type="button" class="sel">Скан радара: выкл.</button>
+            <button id="adminToggleWinterBtn" type="button" class="sel">Зимняя тема: вкл.</button>
+            <button id="adminToggleSnowfallBtn" type="button" class="sel">Снегопад: вкл.</button>
+          </div>
+        </article>
         <article class="admin-card admin-card-wide">
           <h3>Текст сверху карты</h3>
           <input id="adminNoticeInput" type="text" maxlength="160" class="sel" placeholder="Текст объявления">
@@ -1334,7 +1464,7 @@ html[data-theme="light"] .target-block-label { background:rgba(244,251,250,.88);
 
 <div id="disclaimer">
   <div class="box">
-    <span class="disclaimer-ver">v7.1</span>
+    <span class="disclaimer-ver">v7.7</span>
     <h2>Увага</h2>
     <p>Дані на карті беруться з <b>відкритих джерел</b> і відображаються <b>в інформаційних цілях</b>.</p>
     <p class="warn">Застосунок НЕ є офіційним джерелом інформації про повітряну тривогу.</p>
@@ -1386,6 +1516,12 @@ const defaultSettings = {
     savedDistrict: "",
     alertHistory: [],
     mapStyle: "tactical",
+    winterMode: true,
+    snowfall: true,
+    theme: "dark",
+    accentColor: "amber",
+    densityMode: "comfortable",
+    animationSpeed: 100,
     watermarkText: "Вартовий-Радар",
     watermarkOpacity: 18,
     watermarkDensity: 100,
@@ -1425,6 +1561,12 @@ function saveSettings() {
             savedDistrict: settings.savedDistrict,
             alertHistory: settings.alertHistory,
             mapStyle: settings.mapStyle,
+            winterMode: settings.winterMode,
+            snowfall: settings.snowfall,
+            theme: settings.theme,
+            accentColor: settings.accentColor,
+            densityMode: settings.densityMode,
+            animationSpeed: settings.animationSpeed,
             watermarkText: settings.watermarkText,
             watermarkOpacity: settings.watermarkOpacity,
             watermarkDensity: settings.watermarkDensity,
@@ -1452,6 +1594,12 @@ settings.alertLevelFilter = ["all", "red", "yellow"].includes(settings.alertLeve
 settings.crosshairOpacity = Math.max(0.15, Math.min(1, Number(settings.crosshairOpacity) || 0.7));
 settings.showRaionLabels = !!settings.showRaionLabels;
 settings.mapStyle = ["tactical", "night", "mono", "standard"].includes(settings.mapStyle) ? settings.mapStyle : "tactical";
+settings.winterMode = settings.winterMode !== false;
+settings.snowfall = settings.snowfall !== false;
+settings.theme = ["dark", "light"].includes(settings.theme) ? settings.theme : "dark";
+settings.accentColor = ["amber", "cyan", "violet", "green"].includes(settings.accentColor) ? settings.accentColor : "amber";
+settings.densityMode = ["comfortable", "compact"].includes(settings.densityMode) ? settings.densityMode : "comfortable";
+settings.animationSpeed = Math.max(60, Math.min(140, Number(settings.animationSpeed) || 100));
 settings.watermarkText = String(settings.watermarkText || "Вартовий-Радар").trim().slice(0, 48) || "Вартовий-Радар";
 settings.watermarkOpacity = Math.max(5, Math.min(50, Number(settings.watermarkOpacity) || 18));
 settings.watermarkDensity = Math.max(60, Math.min(180, Number(settings.watermarkDensity) || 100));
@@ -1461,6 +1609,13 @@ settings.language = ["uk", "ru", "en"].includes(settings.language) ? settings.la
 settings.viewPreset = ["standard", "minimal", "alerts"].includes(settings.viewPreset) ? settings.viewPreset : "standard";
 settings.objectSize = Math.max(0.6, Math.min(1.6, Number(settings.objectSize) || 1));
 settings.iconOutline = true;
+try {
+    const stored = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}");
+    if (!Object.prototype.hasOwnProperty.call(stored, "theme")) {
+        const legacyTheme = localStorage.getItem("vart_theme");
+        if (["dark", "light"].includes(legacyTheme)) settings.theme = legacyTheme;
+    }
+} catch (e) {}
 let currentTheme = "dark";
 let currentMapKey = "osm";
 const AIR_ALERTS_MIGRATION_KEY = "radar_air_alerts_enabled_v1";
@@ -1498,10 +1653,16 @@ if (sharedMapState) {
 
 function applyTheme(theme) {
     currentTheme = ["dark", "light"].includes(theme) ? theme : "dark";
+    settings.theme = currentTheme;
     document.documentElement.setAttribute("data-theme", currentTheme);
+    ["themeModeSelect", "adminThemeSelect"].forEach(id => {
+        const control = document.getElementById(id);
+        if (control) control.value = currentTheme;
+    });
     const themeMeta = document.querySelector('meta[name="theme-color"]');
     if (themeMeta) themeMeta.setAttribute("content", currentTheme === "dark" ? "#171126" : "#f3efff");
 }
+applyTheme(settings.theme);
 if (sharedMapState && sharedMapState.theme) applyTheme(sharedMapState.theme);
 
 const uiTranslations = {
@@ -1523,6 +1684,19 @@ const uiTranslations = {
         "Жовтий рівень — дронова небезпека, червоний — ракетна. Дані: alerts.in.ua": "Жёлтый уровень — угроза БПЛА, красный — ракетная. Данные: alerts.in.ua",
         "Карта": "Карта", "Шар": "Слой", "Доступність": "Доступность", "Контрастність": "Контрастность",
         "Звичайна": "Обычная", "Підвищена": "Повышенная", "Анімації": "Анимация",
+        "Тема і анімації": "Тема и анимация", "Тема інтерфейсу": "Тема интерфейса",
+        "Темна": "Тёмная", "Світла": "Светлая", "Акцентний колір": "Акцентный цвет",
+        "Янтарний": "Янтарный", "Бірюзовий": "Бирюзовый", "Фіолетовий": "Фиолетовый",
+        "Зелений": "Зелёный", "Щільність інтерфейсу": "Плотность интерфейса",
+        "Компактна": "Компактная", "Швидкість ефектів": "Скорость эффектов",
+        "Зимова атмосфера": "Зимняя атмосфера", "Зимова тема": "Зимняя тема",
+        "Легкий снігопад": "Лёгкий снегопад",
+        "Сніг можна вимкнути будь-коли; він не заважає натисканням на карту.": "Снег можно отключить в любой момент; он не мешает нажимать на карту.",
+        "Версія 7.7": "Версия 7.7",
+        "Додано зимове оформлення, легкий керований снігопад і виправлено взаємодію з API адмін-панелі.": "Добавлены зимнее оформление, лёгкий управляемый снегопад и исправлена работа с API админ-панели.",
+        "Зменшення анімацій у налаштуваннях доступності має пріоритет над швидкістю ефектів.": "Уменьшение анимации в настройках доступности имеет приоритет над скоростью эффектов.",
+        "Версія 7.6": "Версия 7.6",
+        "Додано тему, кольори акценту, компактний режим, налаштування швидкості анімацій і нові ефекти адмін-панелі.": "Добавлены темы и акцентные цвета, компактный режим, настройка скорости анимации и новые эффекты админ-панели.",
         "Журнал оновлень": "История обновлений", "Версія 7.1": "Версия 7.1", "Версія 7.0": "Версия 7.0",
         "Додано звіти за тривогами з експортом CSV і друком у PDF. Легенду цілей прибрано.": "Добавлены отчёты по тревогам с экспортом CSV и печатью в PDF. Легенда целей удалена.",
         "Оновлено інтерфейс, додано пресети карти, посилання на її вигляд, три мови та встановлення як застосунку.": "Обновлён интерфейс, добавлены пресеты карты, ссылки на её вид, три языка и установка как приложения.",
@@ -1541,8 +1715,8 @@ const uiTranslations = {
         "Адміністратор": "Администратор", "Увійти": "Войти", "Сховати": "Скрыть",
         "Показати панель": "Показать панель", "Повернути інтерфейс": "Вернуть интерфейс",
         "цілей": "целей",
-        "Вартовий-Радар v7.1 — моніторинг повітряних загроз": "Вартовий-Радар v7.1 — мониторинг воздушных угроз",
-        "v7.1 · повітряні загрози": "v7.1 · воздушные угрозы",
+        "Вартовий-Радар v7.7 — моніторинг повітряних загроз": "Вартовий-Радар v7.7 — мониторинг воздушных угроз",
+        "v7.7 · повітряні загрози": "v7.7 · воздушные угрозы",
         "Зв'язок із сервером": "Связь с сервером", "Сховати інтерфейс": "Скрыть интерфейс",
         "Вибери район, щоб відфільтрувати тривоги.": "Выберите район, чтобы фильтровать тревоги.",
         "Фільтр змінює відображення карти, списку та історії. Звуковий сигнал працює для всіх рівнів.": "Фильтр меняет отображение карты, списка и истории. Звуковой сигнал работает для всех уровней.",
@@ -1579,6 +1753,33 @@ const uiTranslations = {
         "Жовтий рівень — дронова небезпека, червоний — ракетна. Дані: alerts.in.ua": "Yellow indicates drone threat; red indicates missile threat. Data: alerts.in.ua",
         "Карта": "Map", "Шар": "Layer", "Доступність": "Accessibility", "Контрастність": "Contrast",
         "Звичайна": "Normal", "Підвищена": "High", "Анімації": "Animations",
+        "Тема і анімації": "Theme and animations", "Тема інтерфейсу": "Interface theme",
+        "Темна": "Dark", "Світла": "Light", "Акцентний колір": "Accent color",
+        "Янтарний": "Amber", "Бірюзовий": "Teal", "Фіолетовий": "Violet",
+        "Зелений": "Green", "Щільність інтерфейсу": "Interface density",
+        "Компактна": "Compact", "Швидкість ефектів": "Effect speed",
+        "Зимова атмосфера": "Winter atmosphere", "Зимова тема": "Winter theme",
+        "Легкий снігопад": "Light snowfall",
+        "Сніг можна вимкнути будь-коли; він не заважає натисканням на карту.": "Snow can be turned off at any time and does not block map interaction.",
+        "Версія 7.7": "Version 7.7",
+        "Додано зимове оформлення, легкий керований снігопад і виправлено взаємодію з API адмін-панелі.": "Added a winter theme, adjustable light snowfall, and fixed admin API handling.",
+        "Зменшення анімацій у налаштуваннях доступності має пріоритет над швидкістю ефектів.": "Reduced motion in accessibility settings takes priority over effect speed.",
+        "Версія 7.6": "Version 7.6",
+        "Додано тему, кольори акценту, компактний режим, налаштування швидкості анімацій і нові ефекти адмін-панелі.": "Added themes and accent colors, compact mode, animation speed control, and new admin panel effects.",
+        "Вид и анимация": "Appearance and animation", "Тема": "Theme", "Темная": "Dark",
+        "Светлая": "Light", "Акцент": "Accent", "Янтарный": "Amber",
+        "Бирюзовый": "Teal", "Фиолетовый": "Violet", "Зеленый": "Green",
+        "Плотность": "Density", "Обычная": "Comfortable", "Компактная": "Compact",
+        "Анимации": "Animations", "Как в системе": "System", "Уменьшить": "Reduce",
+        "Включить": "Enable", "Контраст": "Contrast", "Обычный": "Normal",
+        "Высокий": "High", "Стиль карты": "Map style", "Тактический": "Tactical",
+        "Ночной": "Night", "Монохромный": "Monochrome", "Стандартный": "Standard",
+        "Атмосфера карты: выкл.": "Map atmosphere: off",
+        "Атмосфера карты: вкл.": "Map atmosphere: on",
+        "Скан радара: выкл.": "Radar sweep: off", "Скан радара: вкл.": "Radar sweep: on",
+        "Скорость эффектов": "Effect speed",
+        "Зимняя тема: вкл.": "Winter theme: on", "Зимняя тема: выкл.": "Winter theme: off",
+        "Снегопад: вкл.": "Snowfall: on", "Снегопад: выкл.": "Snowfall: off",
         "Журнал оновлень": "Release notes", "Версія 7.1": "Version 7.1", "Версія 7.0": "Version 7.0",
         "Додано звіти за тривогами з експортом CSV і друком у PDF. Легенду цілей прибрано.": "Added alert reports with CSV export and PDF printing. Removed the target legend.",
         "Оновлено інтерфейс, додано пресети карти, посилання на її вигляд, три мови та встановлення як застосунку.": "Refreshed the interface; added map presets, shareable views, three languages, and app installation.",
@@ -1597,8 +1798,8 @@ const uiTranslations = {
         "Адміністратор": "Administrator", "Увійти": "Sign in", "Сховати": "Hide",
         "Показати панель": "Show panel", "Повернути інтерфейс": "Restore interface",
         "цілей": "targets",
-        "Вартовий-Радар v7.1 — моніторинг повітряних загроз": "Vartovyi-Radar v7.1 — air threat monitoring",
-        "v7.1 · повітряні загрози": "v7.1 · air threats",
+        "Вартовий-Радар v7.7 — моніторинг повітряних загроз": "Vartovyi-Radar v7.7 — air threat monitoring",
+        "v7.7 · повітряні загрози": "v7.7 · air threats",
         "Зв'язок із сервером": "Server connection", "Сховати інтерфейс": "Hide interface",
         "Вибери район, щоб відфільтрувати тривоги.": "Select a district to filter alerts.",
         "Фільтр змінює відображення карти, списку та історії. Звуковий сигнал працює для всіх рівнів.": "The filter changes the map, list, and history. Sound alerts work for all levels.",
@@ -1671,7 +1872,7 @@ function translateSubtree(node) {
 }
 function applyInterfaceLanguage() {
     document.documentElement.lang = settings.language;
-    document.title = translateUiText("Вартовий-Радар v7.1 — моніторинг повітряних загроз");
+    document.title = translateUiText("Вартовий-Радар v7.7 — моніторинг повітряних загроз");
     const languageSelect = document.getElementById("languageSelect");
     if (languageSelect) languageSelect.value = settings.language;
     translateSubtree(document.body);
@@ -1706,19 +1907,146 @@ function applyAccessibilityPreferences() {
     document.documentElement.dataset.motion = settings.motionMode;
 }
 applyAccessibilityPreferences();
+function setMotionMode(value) {
+    settings.motionMode = ["system", "reduce", "full"].includes(value) ? value : "system";
+    applyAccessibilityPreferences();
+    ["motionMode", "adminMotionModeSelect"].forEach(id => {
+        const control = document.getElementById(id);
+        if (control) control.value = settings.motionMode;
+    });
+    saveSettings();
+}
+function setTheme(value) {
+    applyTheme(value);
+    ["themeModeSelect", "adminThemeSelect"].forEach(id => {
+        const control = document.getElementById(id);
+        if (control) control.value = currentTheme;
+    });
+    try { localStorage.setItem("vart_theme", currentTheme); } catch (error) {}
+    saveSettings();
+}
+function applyAccentColor() {
+    document.documentElement.dataset.accent = settings.accentColor;
+    ["accentColorSelect", "adminAccentColorSelect"].forEach(id => {
+        const control = document.getElementById(id);
+        if (control) control.value = settings.accentColor;
+    });
+}
+function setAccentColor(value) {
+    settings.accentColor = ["amber", "cyan", "violet", "green"].includes(value) ? value : "amber";
+    applyAccentColor();
+    saveSettings();
+}
+function applyDensityMode() {
+    document.documentElement.dataset.density = settings.densityMode;
+    ["densityModeSelect", "adminDensityModeSelect"].forEach(id => {
+        const control = document.getElementById(id);
+        if (control) control.value = settings.densityMode;
+    });
+}
+function setDensityMode(value) {
+    settings.densityMode = value === "compact" ? "compact" : "comfortable";
+    applyDensityMode();
+    saveSettings();
+}
+function applyAnimationSpeed() {
+    const speed = Math.max(60, Math.min(140, Number(settings.animationSpeed) || 100));
+    settings.animationSpeed = speed;
+    document.documentElement.style.setProperty("--animation-speed", String(100 / speed));
+    ["animationSpeedRange", "adminAnimationSpeedRange"].forEach(id => {
+        const control = document.getElementById(id);
+        if (control) control.value = String(speed);
+    });
+    const output = document.getElementById("animationSpeedValue");
+    if (output) output.value = speed + "%";
+}
+function setAnimationSpeed(value) {
+    settings.animationSpeed = Math.max(60, Math.min(140, Number(value) || 100));
+    applyAnimationSpeed();
+    saveSettings();
+}
+function syncSwitch(element, enabled) {
+    if (!element) return;
+    element.classList.toggle("on", enabled);
+    element.setAttribute("aria-checked", String(enabled));
+}
+function applyWinterSettings() {
+    document.documentElement.dataset.winter = String(settings.winterMode);
+    document.documentElement.dataset.snowfall = settings.snowfall ? "on" : "off";
+    syncSwitch(document.getElementById("toggleWinterMode"), settings.winterMode);
+    syncSwitch(document.getElementById("toggleSnowfall"), settings.snowfall);
+}
+function setWinterMode(enabled) {
+    settings.winterMode = !!enabled;
+    applyWinterSettings();
+    saveSettings();
+}
+function setSnowfallEnabled(enabled) {
+    settings.snowfall = !!enabled;
+    applyWinterSettings();
+    saveSettings();
+}
+function bindSettingSwitch(id, getValue, setValue) {
+    const element = document.getElementById(id);
+    if (!element) return;
+    const toggle = () => setValue(!getValue());
+    syncSwitch(element, getValue());
+    element.addEventListener("click", toggle);
+    element.addEventListener("keydown", event => {
+        if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            toggle();
+        }
+    });
+}
+applyAccentColor();
+applyDensityMode();
+applyAnimationSpeed();
+applyWinterSettings();
+bindSettingSwitch("toggleWinterMode", () => settings.winterMode, setWinterMode);
+bindSettingSwitch("toggleSnowfall", () => settings.snowfall, setSnowfallEnabled);
+const adminThemeSelect = document.getElementById("adminThemeSelect");
+const themeModeSelect = document.getElementById("themeModeSelect");
+[themeModeSelect, adminThemeSelect].forEach(control => {
+    if (control) control.addEventListener("change", () => setTheme(control.value));
+});
+const accentColorSelect = document.getElementById("accentColorSelect");
+const adminAccentColorSelect = document.getElementById("adminAccentColorSelect");
+[accentColorSelect, adminAccentColorSelect].forEach(control => {
+    if (control) control.addEventListener("change", () => setAccentColor(control.value));
+});
+const densityModeSelect = document.getElementById("densityModeSelect");
+const adminDensityModeSelect = document.getElementById("adminDensityModeSelect");
+[densityModeSelect, adminDensityModeSelect].forEach(control => {
+    if (control) control.addEventListener("change", () => setDensityMode(control.value));
+});
+const animationSpeedRange = document.getElementById("animationSpeedRange");
+const adminAnimationSpeedRange = document.getElementById("adminAnimationSpeedRange");
+[animationSpeedRange, adminAnimationSpeedRange].forEach(control => {
+    if (control) control.addEventListener("input", () => setAnimationSpeed(control.value));
+});
 function applyMapStyle() {
     document.documentElement.dataset.mapStyle = settings.mapStyle;
+    ["mapStyleSelect", "adminMapStyleSelect"].forEach(id => {
+        const control = document.getElementById(id);
+        if (control) control.value = settings.mapStyle;
+    });
+}
+function setMapStyle(value) {
+    settings.mapStyle = ["tactical", "night", "mono", "standard"].includes(value) ? value : "tactical";
+    applyMapStyle();
+    saveSettings();
 }
 applyMapStyle();
 const mapStyleSelect = document.getElementById("mapStyleSelect");
-if (mapStyleSelect) {
-    mapStyleSelect.value = settings.mapStyle;
-    mapStyleSelect.addEventListener("change", () => {
-        settings.mapStyle = ["tactical", "night", "mono", "standard"].includes(mapStyleSelect.value)
-            ? mapStyleSelect.value : "tactical";
-        applyMapStyle();
-        saveSettings();
-    });
+const adminMapStyleSelect = document.getElementById("adminMapStyleSelect");
+[mapStyleSelect, adminMapStyleSelect].forEach(control => {
+    if (control) control.addEventListener("change", () => setMapStyle(control.value));
+});
+const adminMotionModeSelect = document.getElementById("adminMotionModeSelect");
+if (adminMotionModeSelect) {
+    adminMotionModeSelect.value = settings.motionMode;
+    adminMotionModeSelect.addEventListener("change", () => setMotionMode(adminMotionModeSelect.value));
 }
 
 const watermarkTextInput = document.getElementById("watermarkTextInput");
@@ -1747,21 +2075,27 @@ if (watermarkDensityRange) {
 }
 const contrastModeSelect = document.getElementById("contrastMode");
 const motionModeSelect = document.getElementById("motionMode");
+const adminContrastModeSelect = document.getElementById("adminContrastModeSelect");
+function setContrastMode(value) {
+    settings.contrastMode = value === "high" ? "high" : "normal";
+    applyAccessibilityPreferences();
+    [contrastModeSelect, adminContrastModeSelect].forEach(control => {
+        if (control) control.value = settings.contrastMode;
+    });
+    saveSettings();
+}
 if (contrastModeSelect) {
     contrastModeSelect.value = settings.contrastMode;
-    contrastModeSelect.addEventListener("change", () => {
-        settings.contrastMode = contrastModeSelect.value === "high" ? "high" : "normal";
-        applyAccessibilityPreferences();
-        saveSettings();
-    });
+    contrastModeSelect.addEventListener("change", () => setContrastMode(contrastModeSelect.value));
+}
+if (adminContrastModeSelect) {
+    adminContrastModeSelect.value = settings.contrastMode;
+    adminContrastModeSelect.addEventListener("change", () => setContrastMode(adminContrastModeSelect.value));
 }
 if (motionModeSelect) {
     motionModeSelect.value = settings.motionMode;
     motionModeSelect.addEventListener("change", () => {
-        settings.motionMode = ["system", "reduce", "full"].includes(motionModeSelect.value)
-            ? motionModeSelect.value : "system";
-        applyAccessibilityPreferences();
-        saveSettings();
+        setMotionMode(motionModeSelect.value);
     });
 }
 const alertLevelFilterSelect = document.getElementById("alertLevelFilter");
@@ -5135,13 +5469,55 @@ function applySiteControl(state) {
     if (noticeInput && !noticeInput.value) noticeInput.value = String(state.notice || "");
     if (status) {
         status.classList.toggle("closed", !!state.closed);
-        status.querySelector("span:last-child").textContent = state.closed ? "Закрыт" : "Открыт";
+        status.classList.remove("unavailable");
+        const label = status.querySelector("span:last-child");
+        if (label) label.textContent = state.closed ? "Закрыт" : "Открыт";
     }
 }
+async function readSiteControlResponse(response) {
+    let data = null;
+    if ((response.headers.get("Content-Type") || "").includes("application/json")) {
+        try {
+            data = await response.json();
+        } catch {
+            throw new Error("Сервер вернул повреждённый ответ.");
+        }
+    }
+    if (!response.ok) {
+        if (data && data.error) throw new Error(data.error);
+        if (response.status === 404) throw new Error("Маршрут /api/site-control не найден.");
+        throw new Error("Ошибка сервера: HTTP " + response.status);
+    }
+    if (!data || typeof data.closed !== "boolean"
+        || typeof data.notice !== "string" || typeof data.closedText !== "string") {
+        throw new Error("Сервер вернул некорректное состояние сайта.");
+    }
+    return data;
+}
+async function fetchSiteControlState() {
+    const response = await fetch("/api/site-control", {
+        headers: { "Cache-Control": "no-store" },
+        cache: "no-store"
+    });
+    return readSiteControlResponse(response);
+}
+function markSiteControlUnavailable() {
+    const status = document.getElementById("adminSiteStatus");
+    if (!status) return;
+    status.classList.add("unavailable");
+    status.classList.remove("closed");
+    const label = status.querySelector("span:last-child");
+    if (label) label.textContent = "Нет связи с API";
+}
 async function refreshSiteControl() {
-    const response = await fetch("/api/site-control", { headers: { "Cache-Control": "no-store" }, cache: "no-store" });
-    if (!response.ok) throw new Error("Не вдалося отримати стан сайту");
-    applySiteControl(await response.json());
+    try {
+        const state = await fetchSiteControlState();
+        applySiteControl(state);
+        return state;
+    } catch (error) {
+        markSiteControlUnavailable();
+        throw error;
+    }
 }
 (function initAdminPanel() {
     const input = document.getElementById("adminPass");
@@ -5152,16 +5528,19 @@ async function refreshSiteControl() {
     const closedTextInput = document.getElementById("adminClosedTextInput");
     const modal = document.getElementById("adminModal");
     const launchBtn = document.getElementById("adminLaunchBtn");
+    const closedLaunchBtn = document.getElementById("adminClosedLaunchBtn");
     const closeBtn = document.getElementById("adminModalClose");
     const logEl = document.getElementById("adminLog");
-    const PASSWORD = "270530";
     let authorized = false;
+    let adminPassword = "";
     let lastState = { closed: false, notice: "", closedText: "" };
     window.vartAdminAuthorized = false;
 
     function openModal() {
         modal.classList.add("open");
         modal.setAttribute("aria-hidden", "false");
+        syncAdminAnimationButtons();
+        syncAdminWinterButtons();
         if (!authorized) {
             loginRow.style.display = "";
             controlRow.style.display = "none";
@@ -5175,6 +5554,7 @@ async function refreshSiteControl() {
         modal.setAttribute("aria-hidden", "true");
     }
     launchBtn.onclick = openModal;
+    if (closedLaunchBtn) closedLaunchBtn.onclick = openModal;
     closeBtn.onclick = closeModal;
     document.addEventListener("keydown", function (event) {
         if (event.key === "Escape" && modal.classList.contains("open")) closeModal();
@@ -5189,67 +5569,84 @@ async function refreshSiteControl() {
         controlRow.style.display = "";
     }
 
-    async function controlRequest(body) {
+    function showAdminError(error) {
+        const message = error && error.message ? error.message : "Не удалось выполнить действие.";
+        addLog("Ошибка: " + message);
+        showAppNotice(message);
+    }
+    async function postControl(body, applyState = true) {
         const response = await fetch("/api/site-control", {
             method: "POST",
             headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
             body: JSON.stringify(body)
         });
-        const data = await response.json();
-        if (!response.ok) throw new Error(data.error || "Помилка сервера");
+        const data = await readSiteControlResponse(response);
         lastState = data;
-        applySiteControl(data);
+        if (applyState) applySiteControl(data);
         return data;
     }
+    async function controlRequest(body) {
+        return postControl({ ...body, password: adminPassword });
+    }
     async function refreshAndStore() {
-        const response = await fetch("/api/site-control", { headers: { "Cache-Control": "no-store" }, cache: "no-store" });
-        if (!response.ok) throw new Error("Не вдалося получить состояние");
-        lastState = await response.json();
+        lastState = await fetchSiteControlState();
         applySiteControl(lastState);
         return lastState;
     }
     async function tryLogin() {
-        if (input.value !== PASSWORD) {
-            input.value = "";
-            input.placeholder = "Невірний пароль";
+        const password = input.value;
+        if (!password) {
+            input.placeholder = "Введіть пароль адміністратора";
             return;
         }
-        authorized = true;
-        window.vartAdminAuthorized = true;
-        applySiteControl(lastState);
-        input.value = "";
-        showControls();
-        addLog("Успешный вход администратора");
-        try { await refreshAndStore(); } catch (error) { console.error(error); }
+        loginBtn.disabled = true;
+        try {
+            lastState = await postControl({ action: "authenticate", password }, false);
+            adminPassword = password;
+            authorized = true;
+            window.vartAdminAuthorized = true;
+            applySiteControl(lastState);
+            input.value = "";
+            showControls();
+            addLog("Успешный вход администратора");
+        } catch (error) {
+            input.value = "";
+            input.placeholder = error.message === "Invalid admin password"
+                ? "Неверный пароль" : error.message;
+            if (error.message === "Invalid admin password") showAppNotice("Неверный пароль");
+            else showAdminError(error);
+        } finally {
+            loginBtn.disabled = false;
+        }
     }
     loginBtn.onclick = tryLogin;
     input.onkeydown = function (e) { if (e.key === "Enter") tryLogin(); };
     document.getElementById("closeSiteBtn").onclick = function () {
-        if (authorized) controlRequest({ password: PASSWORD, closed: true }).then(() => addLog("Сайт закрыт")).catch(error => console.error(error));
+        if (authorized) controlRequest({ closed: true }).then(() => addLog("Сайт закрыт")).catch(showAdminError);
     };
     document.getElementById("openSiteBtn").onclick = function () {
-        if (authorized) controlRequest({ password: PASSWORD, closed: false }).then(() => addLog("Сайт открыт")).catch(error => console.error(error));
+        if (authorized) controlRequest({ closed: false }).then(() => addLog("Сайт открыт")).catch(showAdminError);
     };
     document.getElementById("setNoticeBtn").onclick = function () {
-        if (authorized) controlRequest({ password: PASSWORD, notice: noticeInput.value.trim().slice(0, 160) }).then(() => addLog("Текст сверху обновлен")).catch(error => console.error(error));
+        if (authorized) controlRequest({ notice: noticeInput.value.trim().slice(0, 160) }).then(() => addLog("Текст сверху обновлен")).catch(showAdminError);
     };
     document.getElementById("clearNoticeBtn").onclick = function () {
         if (authorized) {
             noticeInput.value = "";
-            controlRequest({ password: PASSWORD, notice: "" }).then(() => addLog("Текст сверху убран")).catch(error => console.error(error));
+            controlRequest({ notice: "" }).then(() => addLog("Текст сверху убран")).catch(showAdminError);
         }
     };
     document.getElementById("setClosedTextBtn").onclick = function () {
-        if (authorized) controlRequest({ password: PASSWORD, closedText: closedTextInput.value.trim().slice(0, 240) }).then(() => addLog("Текст закрытия сохранен")).catch(error => console.error(error));
+        if (authorized) controlRequest({ closedText: closedTextInput.value.trim().slice(0, 240) }).then(() => addLog("Текст закрытия сохранен")).catch(showAdminError);
     };
     document.getElementById("resetClosedTextBtn").onclick = function () {
         if (authorized) {
             closedTextInput.value = "";
-            controlRequest({ password: PASSWORD, closedText: "" }).then(() => addLog("Текст закрытия сброшен")).catch(error => console.error(error));
+            controlRequest({ closedText: "" }).then(() => addLog("Текст закрытия сброшен")).catch(showAdminError);
         }
     };
     document.getElementById("refreshStateBtn").onclick = function () {
-        refreshAndStore().then(() => addLog("Состояние обновлено")).catch(error => console.error(error));
+        refreshAndStore().then(() => addLog("Состояние обновлено")).catch(showAdminError);
     };
     document.getElementById("copyStateBtn").onclick = async function () {
         try {
@@ -5278,10 +5675,44 @@ async function refreshSiteControl() {
         if (restore) restore.classList.toggle("visible", hidden);
         addLog(hidden ? "Интерфейс скрыт" : "Интерфейс показан");
     };
+    const dynamicMapAdminBtn = document.getElementById("adminToggleDynamicMapBtn");
+    const radarSweepAdminBtn = document.getElementById("adminToggleRadarSweepBtn");
+    const winterAdminBtn = document.getElementById("adminToggleWinterBtn");
+    const snowfallAdminBtn = document.getElementById("adminToggleSnowfallBtn");
+    function syncAdminAnimationButtons() {
+        if (dynamicMapAdminBtn) dynamicMapAdminBtn.textContent = "Атмосфера карты: " + (settings.dynamicMap ? "вкл." : "выкл.");
+        if (radarSweepAdminBtn) radarSweepAdminBtn.textContent = "Скан радара: " + (settings.radarSweep ? "вкл." : "выкл.");
+    }
+    if (dynamicMapAdminBtn) dynamicMapAdminBtn.onclick = function () {
+        setDynamicMapEnabled(!settings.dynamicMap);
+        syncAdminAnimationButtons();
+        addLog("Атмосфера карты " + (settings.dynamicMap ? "включена" : "выключена"));
+    };
+    if (radarSweepAdminBtn) radarSweepAdminBtn.onclick = function () {
+        setRadarSweepEnabled(!settings.radarSweep);
+        syncAdminAnimationButtons();
+        addLog("Радарный скан " + (settings.radarSweep ? "включен" : "выключен"));
+    };
+    function syncAdminWinterButtons() {
+        if (winterAdminBtn) winterAdminBtn.textContent = "Зимняя тема: " + (settings.winterMode ? "вкл." : "выкл.");
+        if (snowfallAdminBtn) snowfallAdminBtn.textContent = "Снегопад: " + (settings.snowfall ? "вкл." : "выкл.");
+    }
+    if (winterAdminBtn) winterAdminBtn.onclick = function () {
+        setWinterMode(!settings.winterMode);
+        syncAdminWinterButtons();
+        addLog("Зимняя тема " + (settings.winterMode ? "включена" : "выключена"));
+    };
+    if (snowfallAdminBtn) snowfallAdminBtn.onclick = function () {
+        setSnowfallEnabled(!settings.snowfall);
+        syncAdminWinterButtons();
+        addLog("Снегопад " + (settings.snowfall ? "включен" : "выключен"));
+    };
+    syncAdminAnimationButtons();
     document.getElementById("toggleThemeBtn").onclick = function () {
         const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
         if (typeof applyTheme === "function") applyTheme(next);
         try { localStorage.setItem("vart_theme", next); } catch (error) {}
+        saveSettings();
         addLog("Тема изменена: " + (next === "dark" ? "темная" : "светлая"));
     };
     document.getElementById("clearTargetsBtn").onclick = function () {
@@ -5339,13 +5770,23 @@ async function refreshSiteControl() {
         const targetCount = document.getElementById("adminTargetCount");
         const dimapCount = document.getElementById("adminDimapCount");
         const aviacontrolCount = document.getElementById("adminAviacontrolCount");
-        if (targetCount) targetCount.textContent = String(flyers.length);
-        if (dimapCount) dimapCount.textContent = String(typeof dimapById !== "undefined" ? dimapById.size : 0);
-        if (aviacontrolCount) aviacontrolCount.textContent = String(typeof aviacontrolById !== "undefined" ? aviacontrolById.size : 0);
+        function updateMetric(element, value) {
+            const text = String(value);
+            if (!element || element.textContent === text) return;
+            element.textContent = text;
+            element.classList.remove("updated");
+            void element.offsetWidth;
+            element.classList.add("updated");
+            element.addEventListener("animationend", () => element.classList.remove("updated"), { once: true });
+        }
+        updateMetric(targetCount, flyers.length);
+        updateMetric(dimapCount, typeof dimapById !== "undefined" ? dimapById.size : 0);
+        updateMetric(aviacontrolCount, typeof aviacontrolById !== "undefined" ? aviacontrolById.size : 0);
     }, 1000);
     document.getElementById("reloadSiteBtn").onclick = function () { location.reload(); };
     document.getElementById("adminLogoutBtn").onclick = function () {
         authorized = false;
+        adminPassword = "";
         window.vartAdminAuthorized = false;
         refreshSiteControl().catch(error => console.error(error));
         loginRow.style.display = "";

@@ -1,0 +1,31 @@
+plugins {
+    id "com.android.application"
+}
+
+android {
+    namespace "org.vartovamapradar.app"
+    compileSdk 36
+
+    sourceSets {
+        main {
+            assets.srcDir("$buildDir/generated/siteAssets")
+        }
+    }
+
+    defaultConfig {
+        applicationId "org.vartovamapradar.app"
+        minSdk 23
+        targetSdk 35
+        versionCode 1
+        versionName "7.7"
+    }
+}
+
+def bundledWebAssets = file("$buildDir/generated/siteAssets")
+tasks.register("bundleWebApp", Copy) {
+    from(rootProject.projectDir.parentFile.toPath().resolve("index.html").toFile())
+    into(bundledWebAssets)
+}
+tasks.named("preBuild").configure {
+    dependsOn("bundleWebApp")
+}

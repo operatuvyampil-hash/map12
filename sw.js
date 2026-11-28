@@ -1,4 +1,4 @@
-const CACHE_NAME = "vartovyi-radar-v1";
+const CACHE_NAME = "vartovyi-radar-v2";
 const APP_SHELL = [
   "/",
   "/index.html",
@@ -28,7 +28,7 @@ self.addEventListener("fetch", event => {
   if (event.request.method !== "GET") return;
 
   const url = new URL(event.request.url);
-  if (url.origin !== self.location.origin) return;
+  if (url.origin !== self.location.origin || url.pathname.startsWith("/api/")) return;
 
   event.respondWith(
     fetch(event.request)
