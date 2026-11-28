@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#171126">
+<meta name="theme-color" content="#07121b">
 <title>Вартовий-Радар v7.5 — моніторинг повітряних загроз</title>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
@@ -961,6 +961,121 @@ html[data-theme="light"] .target-block-label { background:rgba(248,251,253,.94);
   #settingsPanel { left:10px; transform:translateX(calc(-100% - 16px)); }
   .panel-body { padding:6px 14px 20px; }
   .alert-summary-panel { right:10px; transform:translateX(calc(100% + 18px)); }
+}
+
+/* Aurora glass visual refresh */
+:root {
+  --bg:#07121b; --bg-2:#0b1c28; --bg-3:#112a38; --bg-hover:#1b3c4b;
+  --border:rgba(134,220,224,.15); --border-strong:rgba(134,220,224,.3);
+  --txt:#e8f7f5; --txt-2:#a5c1c3; --txt-3:#739397;
+  --accent:#59e0d0; --accent-hover:#8bf2e5; --on-accent:#06211f;
+  --green:#77edbc; --red:#ff6e87; --amber:#f5ca74;
+  --surface-texture:rgba(89,224,208,.035);
+  --map-texture:rgba(89,224,208,.045);
+  --radius:18px; --radius-sm:11px;
+  --shadow:0 22px 65px rgba(0,8,15,.42);
+}
+html[data-theme="light"] {
+  --bg:#e9f2f2; --bg-2:#f6fbfa; --bg-3:#dbe9e8; --bg-hover:#cbdedd;
+  --border:rgba(21,83,84,.13); --border-strong:rgba(21,83,84,.25);
+  --txt:#102c30; --txt-2:#416166; --txt-3:#617e82;
+  --accent:#087f82; --accent-hover:#06676b; --on-accent:#fff;
+  --green:#168c61; --red:#c83859; --amber:#9a6a13;
+  --surface-texture:rgba(8,127,130,.035);
+  --map-texture:rgba(8,127,130,.04);
+  --shadow:0 22px 65px rgba(23,75,78,.17);
+}
+#topbar {
+  background:rgba(5,18,28,.68);
+  border-bottom:1px solid rgba(134,220,224,.2);
+  box-shadow:0 12px 40px rgba(0,8,15,.24);
+  backdrop-filter:blur(28px) saturate(1.45);
+}
+html[data-theme="light"] #topbar { background:rgba(239,248,247,.72); }
+#floatingBtns {
+  background:rgba(6,24,35,.68);
+  border:1px solid rgba(134,220,224,.22);
+  border-radius:18px;
+  box-shadow:0 20px 55px rgba(0,8,15,.34);
+  backdrop-filter:blur(26px) saturate(1.4);
+}
+html[data-theme="light"] #floatingBtns { background:rgba(241,250,249,.78); }
+.fbtn { border-radius:13px; }
+.fbtn:hover, .fbtn[aria-expanded="true"] {
+  background:rgba(89,224,208,.13);
+  box-shadow:0 0 24px rgba(89,224,208,.2);
+}
+.panel {
+  background:rgba(7,23,34,.76);
+  border:1px solid rgba(134,220,224,.22);
+  border-radius:22px;
+  box-shadow:0 28px 80px rgba(0,8,15,.5);
+  backdrop-filter:blur(30px) saturate(1.4);
+}
+html[data-theme="light"] .panel { background:rgba(244,251,250,.84); }
+.panel-header {
+  background:linear-gradient(110deg,rgba(89,224,208,.14),rgba(99,133,255,.055) 58%,transparent);
+}
+.group-title { color:var(--accent); }
+.admin-shell {
+  background:rgba(6,20,30,.82);
+  border:1px solid rgba(134,220,224,.25);
+  border-radius:24px;
+  box-shadow:0 35px 110px rgba(0,5,12,.62);
+  backdrop-filter:blur(32px) saturate(1.35);
+}
+html[data-theme="light"] .admin-shell { background:rgba(240,249,248,.9); }
+.admin-shell-header {
+  background:linear-gradient(100deg,rgba(89,224,208,.16),rgba(99,133,255,.07) 58%,transparent);
+}
+.admin-shell-header h2 {
+  color:var(--txt);
+  font-size:14px;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+}
+.admin-card {
+  background:linear-gradient(145deg,rgba(17,42,56,.78),rgba(8,25,37,.62));
+  border-color:rgba(134,220,224,.16);
+  border-radius:18px;
+  box-shadow:inset 0 1px rgba(255,255,255,.035);
+}
+html[data-theme="light"] .admin-card {
+  background:linear-gradient(145deg,rgba(255,255,255,.78),rgba(222,239,237,.68));
+}
+.admin-card h3 {
+  color:var(--accent);
+  letter-spacing:.09em;
+  text-transform:uppercase;
+}
+.admin-metric {
+  background:rgba(4,17,26,.42);
+  border-radius:13px;
+}
+html[data-theme="light"] .admin-metric { background:rgba(255,255,255,.55); }
+.admin-metric strong { color:var(--accent); }
+.admin-status-dot { box-shadow:0 0 12px currentColor; }
+#adminModal { background:rgba(1,9,15,.68); }
+#globalNoticeBanner {
+  background:rgba(7,23,34,.82);
+  border-color:rgba(134,220,224,.24);
+  border-radius:0 0 16px 16px;
+  backdrop-filter:blur(24px);
+}
+html[data-theme="light"] #globalNoticeBanner { background:rgba(244,251,250,.88); }
+.target-block-label {
+  background:rgba(6,20,30,.78);
+  border-color:rgba(134,220,224,.28);
+  border-left-color:var(--accent);
+  border-radius:12px;
+  backdrop-filter:blur(16px);
+}
+html[data-theme="light"] .target-block-label { background:rgba(244,251,250,.88); }
+@media (max-width:640px) {
+  .admin-shell { border-radius:0; }
+  .admin-shell-header { padding:0 16px; }
+  .admin-shell-body { padding:16px; }
+  .admin-card { padding:14px; }
 }
 </style>
 </head>
