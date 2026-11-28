@@ -3119,6 +3119,8 @@ const AIR_ALERT_SOURCES = [
 ];
 async function fetchAirAlertData() {
     let lastErr = null;
+    const merged = { regions: [], districts: [], hromadas: [] };
+    let processedSources = 0;
     for (const url of AIR_ALERT_SOURCES) {
         try {
             const ctl = new AbortController();
@@ -3130,9 +3132,33 @@ async function fetchAirAlertData() {
             if (raw && raw.ok === false) throw new Error(url + ' → ' + (raw.error || 'ok=false'));
             const data = normalizeAirAlertPayload(raw);
             if (!data) throw new Error(url + ' → неизвестный формат ответа');
-            return data;
+            processedSources++;
+
+            const mergeByName = function (target, entries, nameKey) {
+                for (const entry of entries || []) {
+                    if (!entry) continue;
+                    const name = String(entry[nameKey] || '').trim();
+                    if (!name) continue;
+                    const key = name.toLocaleLowerCase();
+                    const found = target.find(function (item) {
+                        return String(item[nameKey] || '').trim().toLocaleLowerCase() === key;
+                    });
+                    if (found) {
+                        if (found.level !== 'red' && entry.level === 'red') found.level = 'red';
+                        if (entry.activeAlerts && entry.activeAlerts.length) {
+                            found.activeAlerts = (found.activeAlerts || []).concat(entry.activeAlerts);
+                        }
+                    } else {
+                        target.push(Object.assign({}, entry));
+                    }
+                }
+            };
+            mergeByName(merged.regions, data.regions, 'regionName');
+            mergeByName(merged.districts, data.districts, 'raionName');
+            mergeByName(merged.hromadas, data.hromadas, 'hromadaName');
         } catch (err) { lastErr = err; console.warn('Air alerts source failed:', err && err.message ? err.message : err); }
     }
+    if (processedSources > 0) return merged;
     throw lastErr || new Error('no source');
 }
 let airAlertErrorToastAt = 0;
@@ -5706,9 +5732,10 @@ const AVIACONTROL_TYPE_MAP = {
 };
 function aviacontrolTemplateFor(type) {
     const key = String(type || "").trim().toLowerCase();
-    if (!AVIACONTROL_ALLOWED.has(key)) return null;
     const id = AVIACONTROL_TYPE_MAP[key] || key;
-    return SPAWN_TEMPLATES.find(function (t) { return t.id === id; }) || null;
+    return SPAWN_TEMPLATES.find(function (t) { return t.id === id; })
+        || SPAWN_TEMPLATES.find(function (t) { return t.id === "geran2"; })
+        || null;
 }
 function aviacontrolEvent(t, tpl, prev) {
     let speed = Number(t.speed_kmh);
@@ -5745,7 +5772,6 @@ async function fetchAviacontrolTargets() {
         for (const t of data.targets) {
             if (!t || t.id == null) continue;
             const typeKey = String(t.type || "").trim().toLowerCase();
-            if (!AVIACONTROL_ALLOWED.has(typeKey)) continue;
             const tpl = aviacontrolTemplateFor(typeKey);
             if (!tpl) continue;
             if (!Array.isArray(t.pos) || t.pos.length < 2) continue;
