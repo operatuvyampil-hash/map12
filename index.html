@@ -4753,7 +4753,6 @@ document.getElementById("captureAreaSettingsBtn").addEventListener("click", func
     setSettingsPanelOpen(false);
     if (window.captureMapArea) window.captureMapArea();
 });
-
 const mapSearchInput = document.getElementById("mapSearchInput");
 const mapSearchResults = document.getElementById("mapSearchResults");
 let mapSearchPlaces = MAP_SEARCH_CITIES.map((place, index) => ({
@@ -4923,13 +4922,24 @@ refreshMapSearchPlaces();
 
 let deferredInstallPrompt = null;
 const installAppButton = document.getElementById("installAppBtn");
+const isStandaloneApp = window.matchMedia("(display-mode: standalone)").matches
+    || window.navigator.standalone === true;
+if (!isStandaloneApp) installAppButton.hidden = false;
 window.addEventListener("beforeinstallprompt", event => {
     event.preventDefault();
     deferredInstallPrompt = event;
     installAppButton.hidden = false;
 });
 installAppButton.addEventListener("click", async () => {
-    if (!deferredInstallPrompt) return;
+    if (!deferredInstallPrompt) {
+        const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+        if (isIos) {
+            showAppNotice("На iPhone/iPad: натисніть «Поділитися», потім «На экран Домой».", 5500);
+        } else {
+            showAppNotice("Відкрийте меню браузера і виберіть «Встановити застосунок» або «Додати на головний екран».", 5500);
+        }
+        return;
+    }
     try {
         deferredInstallPrompt.prompt();
         await deferredInstallPrompt.userChoice;
