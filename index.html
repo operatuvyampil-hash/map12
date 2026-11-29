@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="uk" data-theme="dark" data-contrast="normal" data-motion="system" data-winter="true" data-snowfall="on">
+<html lang="uk" data-theme="dark" data-contrast="normal" data-motion="system" data-winter="true" data-snowfall="off">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
@@ -208,10 +208,6 @@ html[data-motion="reduce"] *, html[data-motion="reduce"] *::before, html[data-mo
   60% { transform:scale(1.06); }
   100% { transform:scale(1); }
 }
-@keyframes snowfallDrift {
-  to { background-position-y:240px; }
-}
-
 /* верхняя полоса */
 #topbar { position:fixed; top:0; left:0; right:0; height:var(--bar-h); z-index:1000; display:flex; align-items:stretch; background:var(--bg); border-bottom:1px solid var(--border-strong); transition:transform .22s ease; }
 #topbar.hidden { transform:translateY(-100%); }
@@ -360,30 +356,6 @@ body.spawn-pick-mode #map { cursor:crosshair !important; }
 .admin-status.unavailable { color:var(--amber); }
 .admin-status-dot { width:8px; height:8px; border-radius:50%; background:currentColor; }
 .admin-log { max-height:170px; overflow:auto; color:var(--txt-2); font:11px/1.7 var(--mono); }
-#snowfall {
-  position:fixed; inset:0; z-index:20; overflow:hidden; pointer-events:none;
-  opacity:.44; transition:opacity .2s ease;
-}
-html[data-motion="reduce"] #snowfall { opacity:.2; }
-#snowfall .snow-layer {
-  position:absolute; inset:0; display:block;
-  background-image:
-    radial-gradient(2px 2px at 28px 42px,rgba(236,249,255,.82) 98%,transparent),
-    radial-gradient(1.5px 1.5px at 112px 86px,rgba(236,249,255,.7) 98%,transparent),
-    radial-gradient(2px 2px at 190px 160px,rgba(236,249,255,.76) 98%,transparent),
-    radial-gradient(1px 1px at 72px 205px,rgba(236,249,255,.58) 98%,transparent);
-  background-size:240px 240px;
-  animation:snowfallDrift calc(16s * var(--animation-speed)) linear infinite;
-}
-#snowfall .snow-layer:nth-child(2) {
-  opacity:.62; transform:scale(1.35); background-position-x:60px;
-  animation-duration:calc(24s * var(--animation-speed));
-}
-#snowfall .snow-layer:nth-child(3) {
-  opacity:.35; transform:scale(1.8); background-position-x:120px;
-  animation-duration:calc(34s * var(--animation-speed));
-}
-html[data-snowfall="off"] #snowfall { display:none; }
 @media (max-width:900px) {
   #adminModal { padding:0; }
   .admin-shell { border:0; border-radius:0; }
@@ -1175,7 +1147,6 @@ html[data-theme="light"] .target-block-label { background:rgba(244,251,250,.88);
 <body>
 
 <div id="map"></div>
-<div id="snowfall" aria-hidden="true"><span class="snow-layer"></span><span class="snow-layer"></span><span class="snow-layer"></span></div>
 <div id="centerCrosshair" aria-hidden="true"><div class="ch-h"></div><div class="ch-v"></div></div>
 <div id="radarSweep" aria-hidden="true"></div>
 <div id="jsError"></div>
@@ -1279,8 +1250,6 @@ html[data-theme="light"] .target-block-label { background:rgba(244,251,250,.88);
     <div class="row"><label>Розмір об'єктів</label><input type="range" id="objectSizeRange" class="rng" min="60" max="160" value="100" step="5"></div>
     <div class="group-title">Зимова атмосфера</div>
     <div class="row"><label>Зимова тема</label><div id="toggleWinterMode" class="switch" role="switch" aria-label="Зимова тема" aria-checked="true" tabindex="0"></div></div>
-    <div class="row"><label>Легкий снігопад</label><div id="toggleSnowfall" class="switch" role="switch" aria-label="Легкий снігопад" aria-checked="true" tabindex="0"></div></div>
-    <p class="note">Сніг можна вимкнути будь-коли; він не заважає натисканням на карту.</p>
     <p class="note">Жовтий рівень — дронова небезпека, червоний — ракетна. Дані: alerts.in.ua</p>
 
     <div class="group-title">Водяний знак</div>
@@ -1413,7 +1382,6 @@ html[data-theme="light"] .target-block-label { background:rgba(244,251,250,.88);
             <button id="adminToggleDynamicMapBtn" type="button" class="sel">Атмосфера карты: выкл.</button>
             <button id="adminToggleRadarSweepBtn" type="button" class="sel">Скан радара: выкл.</button>
             <button id="adminToggleWinterBtn" type="button" class="sel">Зимняя тема: вкл.</button>
-            <button id="adminToggleSnowfallBtn" type="button" class="sel">Снегопад: вкл.</button>
           </div>
         </article>
         <article class="admin-card admin-card-wide">
@@ -1517,7 +1485,7 @@ const defaultSettings = {
     alertHistory: [],
     mapStyle: "tactical",
     winterMode: true,
-    snowfall: true,
+    snowfall: false,
     theme: "dark",
     accentColor: "amber",
     densityMode: "comfortable",
@@ -1595,7 +1563,7 @@ settings.crosshairOpacity = Math.max(0.15, Math.min(1, Number(settings.crosshair
 settings.showRaionLabels = !!settings.showRaionLabels;
 settings.mapStyle = ["tactical", "night", "mono", "standard"].includes(settings.mapStyle) ? settings.mapStyle : "tactical";
 settings.winterMode = settings.winterMode !== false;
-settings.snowfall = settings.snowfall !== false;
+settings.snowfall = false;
 settings.theme = ["dark", "light"].includes(settings.theme) ? settings.theme : "dark";
 settings.accentColor = ["amber", "cyan", "violet", "green"].includes(settings.accentColor) ? settings.accentColor : "amber";
 settings.densityMode = ["comfortable", "compact"].includes(settings.densityMode) ? settings.densityMode : "comfortable";
@@ -1972,9 +1940,9 @@ function syncSwitch(element, enabled) {
 }
 function applyWinterSettings() {
     document.documentElement.dataset.winter = String(settings.winterMode);
-    document.documentElement.dataset.snowfall = settings.snowfall ? "on" : "off";
+    document.documentElement.dataset.snowfall = "off";
     syncSwitch(document.getElementById("toggleWinterMode"), settings.winterMode);
-    syncSwitch(document.getElementById("toggleSnowfall"), settings.snowfall);
+    settings.snowfall = false;
 }
 function setWinterMode(enabled) {
     settings.winterMode = !!enabled;
@@ -1982,7 +1950,7 @@ function setWinterMode(enabled) {
     saveSettings();
 }
 function setSnowfallEnabled(enabled) {
-    settings.snowfall = !!enabled;
+    settings.snowfall = false;
     applyWinterSettings();
     saveSettings();
 }
@@ -2004,7 +1972,6 @@ applyDensityMode();
 applyAnimationSpeed();
 applyWinterSettings();
 bindSettingSwitch("toggleWinterMode", () => settings.winterMode, setWinterMode);
-bindSettingSwitch("toggleSnowfall", () => settings.snowfall, setSnowfallEnabled);
 const adminThemeSelect = document.getElementById("adminThemeSelect");
 const themeModeSelect = document.getElementById("themeModeSelect");
 [themeModeSelect, adminThemeSelect].forEach(control => {
@@ -2177,6 +2144,13 @@ window.onerror = function(msg, url, line) {
 };
 
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+const LOW_POWER_DEVICE = IS_TOUCH && (
+    (Number(navigator.deviceMemory) > 0 && navigator.deviceMemory <= 4)
+    || (Number(navigator.hardwareConcurrency) > 0 && navigator.hardwareConcurrency <= 4)
+    || window.innerWidth <= 900
+);
+const ANIMATION_FRAME_MS = LOW_POWER_DEVICE ? 33 : 16;
+let lastAnimationFrameAt = 0;
 const TIMESCALE = 1;
 const TRACK_LIFETIME_MS = 15 * 60 * 1000;
 const LOST_TARGET_LIFETIME_MS = 8 * 1000;
@@ -4009,7 +3983,8 @@ map.on("move zoom viewreset moveend zoomend", updateAllInfoBlocks);
 // На Google Satellite объекты всегда белые.
 // На Dark Radar с включёнными тревогами — белые, без тревог — синие.
 // На остальных картах объекты остаются красными.
-function currentObjColorHex() {
+function currentObjColorHex(tpl) {
+    if (tpl && (tpl.id === "geran3" || tpl.id === "jet_uav")) return "#c7a8ff";
     if (currentMapKey === "google_sat") return "#ffffff";
     return currentMapKey === "dark_radar" ? (settings.showAirAlerts ? "#ffffff" : OBJ_COLORS.blue.hex) : OBJ_COLORS.red.hex;
 }
@@ -4055,10 +4030,11 @@ function getTemplateSpriteSize(tpl) {
     return Math.max(14, Math.round(base * factor));
 }
 function refreshObjectColors() {
-    const color = currentObjColorHex();
     const filter = objectSpriteCssFilter();
     document.body.classList.toggle('dark-alert-objects', currentMapKey === 'google_sat' || (currentMapKey === 'dark_radar' && settings.showAirAlerts));
     flyers.forEach(function (f) {
+        const tpl = f.template || findTemplateByType(f.ev && f.ev.type);
+        const color = currentObjColorHex(tpl);
         const icon = f.marker && f.marker.getElement();
         const sprite = icon && icon.querySelector(".uav-sprite");
         if (sprite) {
@@ -4101,10 +4077,31 @@ function objectOutlineFilter() {
     return ("drop-shadow(0 0 1px " + col + ") drop-shadow(0 0 2px " + col + ")").trim();
 }
 
+const AVIACONTROL_TEXTURE_BY_ID = {
+    geran2: "/icons/aviacontrol/shahed.svg",
+    geran3: "/icons/aviacontrol/shahed-reakt.svg",
+    geran4: "/icons/aviacontrol/shahed.svg",
+    geran5: "/icons/aviacontrol/shahed.svg",
+    molniya: "/icons/aviacontrol/molniya.svg",
+    zala: "/icons/aviacontrol/rozvid.svg",
+    lancet1: "/icons/aviacontrol/fpv.svg",
+    lancet3: "/icons/aviacontrol/fpv.svg",
+    fpv: "/icons/aviacontrol/fpv.svg",
+    banderol: "/icons/aviacontrol/banderol.svg",
+    kalibr: "/icons/aviacontrol/krilata.svg",
+    kab: "/icons/aviacontrol/kab-original.svg",
+    ballistic: "/icons/aviacontrol/balistika.svg",
+    su34: "/icons/aviacontrol/taktavia.svg",
+    su30: "/icons/aviacontrol/taktavia.svg"
+};
+function templateTexture(tpl) {
+    return (tpl && AVIACONTROL_TEXTURE_BY_ID[tpl.id]) || (tpl && tpl.img) || "";
+}
+
 function renderUavImage(tpl, angle) {
     angle = geran3VisualAngle(tpl, angle);
-    const color = currentObjColorHex();
-    const image = String(tpl && tpl.img || "");
+    const color = currentObjColorHex(tpl);
+    const image = String(templateTexture(tpl));
     const safeImage = image.replace(/\\/g, "/").replace(/"/g, "%22").replace(/'/g, "%27");
     const box = getObjectIconSizePx();
     const size = getTemplateSpriteSize(tpl);
@@ -4247,7 +4244,7 @@ setInterval(function () {
             f._ageText !== flyerAgeLabel(f) || f._targetText !== ((f.ev.to && f.ev.to.name) || "") ||
             f._nameText !== tpl.name || f._typeText !== typeLabelFor(tpl)) createLabelsFor(f);
     });
-}, 400);
+}, LOW_POWER_DEVICE ? 1000 : 400);
 function updateObjectMarkersPosition(obj) {
     if (!obj || !obj.marker) return;
     try { const latlng = obj.marker.getLatLng(); if (!latlng) return; if (obj.nameMarker) obj.nameMarker.setLatLng(latlng); } catch (e) {}
@@ -4341,8 +4338,8 @@ function spawnLostTarget(latlng) {
 // Точки траєкторії — рівно раз на 1 с. Лінія лише по зафіксованих точках (не тягнеться за об'єктом).
 /* ─── Слід об'єкта (повністю як у sandboxv2, колір чорний; показ по кліку) ─── */
 const TRAIL_COLOR = '#000000';
-const TRAIL_STEP_PX = 16;
-const TRAIL_MAX_POINTS = 2200;
+const TRAIL_STEP_PX = LOW_POWER_DEVICE ? 24 : 16;
+const TRAIL_MAX_POINTS = LOW_POWER_DEVICE ? 700 : 2200;
 let selectedTrajectoryFlyer = null;
 
 function clearTrajectoryDots(flyer) {
@@ -4680,6 +4677,11 @@ function removeFlyer(f, keepTrack) {
 // ═══════════════════════════════════════════════════════════════
 function animateFlyers() {
     const now = Date.now();
+    if (now - lastAnimationFrameAt < ANIMATION_FRAME_MS) {
+        requestAnimationFrame(animateFlyers);
+        return;
+    }
+    lastAnimationFrameAt = now;
 
     for (let i = flyers.length - 1; i >= 0; i--) {
         const f = flyers[i];
@@ -5678,7 +5680,6 @@ async function refreshSiteControl() {
     const dynamicMapAdminBtn = document.getElementById("adminToggleDynamicMapBtn");
     const radarSweepAdminBtn = document.getElementById("adminToggleRadarSweepBtn");
     const winterAdminBtn = document.getElementById("adminToggleWinterBtn");
-    const snowfallAdminBtn = document.getElementById("adminToggleSnowfallBtn");
     function syncAdminAnimationButtons() {
         if (dynamicMapAdminBtn) dynamicMapAdminBtn.textContent = "Атмосфера карты: " + (settings.dynamicMap ? "вкл." : "выкл.");
         if (radarSweepAdminBtn) radarSweepAdminBtn.textContent = "Скан радара: " + (settings.radarSweep ? "вкл." : "выкл.");
@@ -5695,17 +5696,11 @@ async function refreshSiteControl() {
     };
     function syncAdminWinterButtons() {
         if (winterAdminBtn) winterAdminBtn.textContent = "Зимняя тема: " + (settings.winterMode ? "вкл." : "выкл.");
-        if (snowfallAdminBtn) snowfallAdminBtn.textContent = "Снегопад: " + (settings.snowfall ? "вкл." : "выкл.");
     }
     if (winterAdminBtn) winterAdminBtn.onclick = function () {
         setWinterMode(!settings.winterMode);
         syncAdminWinterButtons();
         addLog("Зимняя тема " + (settings.winterMode ? "включена" : "выключена"));
-    };
-    if (snowfallAdminBtn) snowfallAdminBtn.onclick = function () {
-        setSnowfallEnabled(!settings.snowfall);
-        syncAdminWinterButtons();
-        addLog("Снегопад " + (settings.snowfall ? "включен" : "выключен"));
     };
     syncAdminAnimationButtons();
     document.getElementById("toggleThemeBtn").onclick = function () {
@@ -5808,7 +5803,7 @@ setInterval(() => {
 //   LIVE: dimap.live /api/polling (через прокси сервера /api/dimap)
 // ═══════════════════════════════════════════════════════════════
 const DIMAP_URL = '/api/dimap';
-const DIMAP_POLL_MS = 2000;
+const DIMAP_POLL_MS = LOW_POWER_DEVICE ? 4000 : 2000;
 const dimapById = new Map();
 let dimapFetching = false;
 
@@ -6265,7 +6260,7 @@ function startDimapFeed() {
 }
 
 const AVIACONTROL_URL = "https://aviacontrol.com.ua/api/targets";
-const AVIACONTROL_POLL_MS = 5000;
+const AVIACONTROL_POLL_MS = LOW_POWER_DEVICE ? 8000 : 5000;
 const aviacontrolById = new Map();
 let aviacontrolFetching = false;
 const AVIACONTROL_ALLOWED = new Set([
@@ -6784,7 +6779,6 @@ function initAdminSpawnUI() {
             });
 
             // 5) объекты (иконки с поворотом + чёрный контур, как на карте)
-            const color = currentObjColorHex();
             const ICON = getObjectIconSizePx();
             // Толщина контура в экранных px (с учётом scale экспорта)
             const outlinePx = 1;
@@ -6801,7 +6795,8 @@ function initAdminSpawnUI() {
                 const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
                 if (!inView(cx, cy, R, 30)) continue;
                 const tpl = f.template || findTemplateByType(f.ev.type);
-                const im = await loadImg(tpl.img, false);
+                const color = currentObjColorHex(tpl);
+                const im = await loadImg(templateTexture(tpl), false);
                 if (!im) continue;
                 let ang = f.angle || 0;
                 const rot = el.firstElementChild && /rotate\((-?[\d.]+)deg\)/.exec(el.firstElementChild.style.transform || "");
