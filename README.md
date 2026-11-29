@@ -1,4 +1,4 @@
-# Фламінго
+# Вартовий-Радар
 
 The Android app in `android/` bundles the current `index.html` and uses
 `https://www.vartovamapradar.duckdns.org/` as its secure origin for the map's

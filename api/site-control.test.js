@@ -88,7 +88,7 @@ test("authenticates, persists site state, and returns it on later reads", async 
 
     const login = await call("POST", { action: "authenticate", password: "test-password" });
     assert.equal(login.statusCode, 200);
-    assert.deepEqual(login.body, { closed: false, notice: "", closedText: "", markers: [] });
+    assert.deepEqual(login.body, { closed: false, notice: "", closedText: "" });
 
     const update = await call("POST", { password: "test-password", closed: true });
     assert.equal(update.statusCode, 200);
@@ -110,44 +110,4 @@ test("rejects malformed or oversized updates", async () => {
         notice: "x".repeat(161)
     });
     assert.equal(oversized.statusCode, 400);
-});
-
-test("adds, removes, and clears global map markers", async () => {
-    configureStorage();
-
-    const added = await call("POST", {
-        password: "test-password",
-        action: "addMarker",
-        type: "explosion",
-        lat: 50.45,
-        lng: 30.52,
-        name: "Київ"
-    });
-    assert.equal(added.statusCode, 200);
-    assert.equal(added.body.markers.length, 1);
-    assert.equal(added.body.markers[0].type, "explosion");
-    assert.equal(added.body.markers[0].name, "Київ");
-
-    const markerId = added.body.markers[0].id;
-    const removed = await call("POST", {
-        password: "test-password",
-        action: "removeMarker",
-        id: markerId
-    });
-    assert.equal(removed.statusCode, 200);
-    assert.equal(removed.body.markers.length, 0);
-
-    await call("POST", {
-        password: "test-password",
-        action: "addMarker",
-        type: "downed",
-        lat: 49.1,
-        lng: 32.4
-    });
-    const cleared = await call("POST", {
-        password: "test-password",
-        action: "clearMarkers"
-    });
-    assert.equal(cleared.statusCode, 200);
-    assert.equal(cleared.body.markers.length, 0);
 });
