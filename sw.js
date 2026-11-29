@@ -1,4 +1,4 @@
-const CACHE_NAME = "vartovyi-radar-v2";
+const CACHE_NAME = "flamingo-radar-v1";
 const APP_SHELL = [
   "/",
   "/index.html",

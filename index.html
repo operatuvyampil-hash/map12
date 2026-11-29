@@ -1,11 +1,12 @@
 <!doctype html>
-<html lang="uk" data-theme="dark" data-contrast="normal" data-motion="system" data-winter="true" data-snowfall="on">
+<html lang="uk" data-theme="dark" data-contrast="normal" data-motion="system" data-winter="false" data-snowfall="off">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#07121b">
-<title>Вартовий-Радар v7.7 — моніторинг повітряних загроз</title>
+<title>Фламінго v7.7 — моніторинг повітряних загроз</title>
 <link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/avatar-winter.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -208,15 +209,78 @@ html[data-motion="reduce"] *, html[data-motion="reduce"] *::before, html[data-mo
   60% { transform:scale(1.06); }
   100% { transform:scale(1); }
 }
-@keyframes snowfallDrift {
-  to { background-position-y:240px; }
-}
+
 
 /* верхняя полоса */
 #topbar { position:fixed; top:0; left:0; right:0; height:var(--bar-h); z-index:1000; display:flex; align-items:stretch; background:var(--bg); border-bottom:1px solid var(--border-strong); transition:transform .22s ease; }
 #topbar.hidden { transform:translateY(-100%); }
 #topbar > * { display:flex; align-items:center; padding:0 14px; border-right:1px solid var(--border); }
 .brand { gap:10px; }
+.brand-avatar {
+  position:relative;
+  flex:none;
+  width:38px;
+  height:38px;
+  border:2px solid rgba(212,239,250,.72);
+  border-radius:50%;
+  background:var(--bg-3);
+  box-shadow:0 0 18px rgba(158,231,255,.32),inset 0 0 8px rgba(255,255,255,.12);
+}
+.brand-avatar img {
+  width:100%;
+  height:100%;
+  display:block;
+  border-radius:50%;
+  object-fit:cover;
+}
+.brand-avatar::after {
+  content:"";
+  position:absolute;
+  inset:-5px;
+  border:1px dotted rgba(201,241,255,.58);
+  border-radius:50%;
+  animation:santaSpin calc(22s * var(--animation-speed)) linear infinite;
+  pointer-events:none;
+}
+@keyframes santaSpin {
+  to { transform:rotate(360deg); }
+}
+.brand-santa-hat {
+  position:absolute;
+  z-index:2;
+  width:23px;
+  height:16px;
+  left:-5px;
+  top:-8px;
+  transform:rotate(-12deg);
+  border-radius:70% 15% 40% 20%;
+  background:linear-gradient(135deg,#ff667f 0 72%,#bd2038 72%);
+  clip-path:polygon(8% 100%,100% 75%,82% 8%,0 88%);
+  filter:drop-shadow(0 2px 2px rgba(0,0,0,.32));
+}
+.brand-santa-hat::before {
+  content:"";
+  position:absolute;
+  left:-2px;
+  bottom:-1px;
+  width:19px;
+  height:6px;
+  border-radius:7px;
+  background:#f4fbff;
+  box-shadow:0 1px 3px rgba(0,0,0,.24);
+}
+.brand-santa-hat::after {
+  content:"";
+  position:absolute;
+  right:-4px;
+  top:-3px;
+  width:8px;
+  height:8px;
+  border:1px solid rgba(255,255,255,.55);
+  border-radius:50%;
+  background:#f7fdff;
+  box-shadow:0 1px 4px rgba(0,0,0,.25);
+}
 .brand-name { font:800 14px var(--sans); letter-spacing:.12em; color:var(--accent); text-shadow:0 0 18px rgba(167,139,250,.28); }
 html[data-map-style="tactical"] .brand-name,
 html[data-map-style="night"] .brand-name {
@@ -352,6 +416,16 @@ body.spawn-pick-mode #map { cursor:crosshair !important; }
 .admin-metric strong.updated { animation:adminMetricPulse .3s ease-out; }
 .admin-metric span { color:var(--txt-3); font-size:10px; }
 .admin-danger { border-color:rgba(255,102,127,.35); color:var(--red); }
+.global-marker-card { grid-column:span 2; }
+.global-marker-actions { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-top:10px; }
+.global-marker-actions .sel.active { background:var(--accent); color:var(--on-accent); border-color:var(--accent); }
+.global-settlement-search { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; margin-top:10px; }
+.global-settlement-search input { width:100%; }
+.global-settlement-status { min-height:18px; margin-top:6px; color:var(--txt-3); font-size:11px; }
+.global-event-marker { width:30px; height:30px; display:grid; place-items:center; border-radius:50%; font-size:16px; line-height:1; filter:drop-shadow(0 4px 8px rgba(0,0,0,.55)); }
+.global-event-marker.explosion { background:rgba(255,92,92,.96); border:3px solid #ffd0a1; box-shadow:0 0 18px rgba(255,92,92,.8); }
+.global-event-marker.downed { background:rgba(71,177,255,.96); border:3px solid #d9efff; box-shadow:0 0 18px rgba(71,177,255,.72); }
+body.global-marker-pick-mode #map { cursor:crosshair !important; }
 .admin-status {
   display:inline-flex; align-items:center; gap:8px;
   font:700 12px var(--mono); color:var(--green);
@@ -360,30 +434,6 @@ body.spawn-pick-mode #map { cursor:crosshair !important; }
 .admin-status.unavailable { color:var(--amber); }
 .admin-status-dot { width:8px; height:8px; border-radius:50%; background:currentColor; }
 .admin-log { max-height:170px; overflow:auto; color:var(--txt-2); font:11px/1.7 var(--mono); }
-#snowfall {
-  position:fixed; inset:0; z-index:20; overflow:hidden; pointer-events:none;
-  opacity:.44; transition:opacity .2s ease;
-}
-html[data-motion="reduce"] #snowfall { opacity:.2; }
-#snowfall .snow-layer {
-  position:absolute; inset:0; display:block;
-  background-image:
-    radial-gradient(2px 2px at 28px 42px,rgba(236,249,255,.82) 98%,transparent),
-    radial-gradient(1.5px 1.5px at 112px 86px,rgba(236,249,255,.7) 98%,transparent),
-    radial-gradient(2px 2px at 190px 160px,rgba(236,249,255,.76) 98%,transparent),
-    radial-gradient(1px 1px at 72px 205px,rgba(236,249,255,.58) 98%,transparent);
-  background-size:240px 240px;
-  animation:snowfallDrift calc(16s * var(--animation-speed)) linear infinite;
-}
-#snowfall .snow-layer:nth-child(2) {
-  opacity:.62; transform:scale(1.35); background-position-x:60px;
-  animation-duration:calc(24s * var(--animation-speed));
-}
-#snowfall .snow-layer:nth-child(3) {
-  opacity:.35; transform:scale(1.8); background-position-x:120px;
-  animation-duration:calc(34s * var(--animation-speed));
-}
-html[data-snowfall="off"] #snowfall { display:none; }
 @media (max-width:900px) {
   #adminModal { padding:0; }
   .admin-shell { border:0; border-radius:0; }
@@ -467,6 +517,10 @@ input[type="range"].rng::-moz-range-thumb { width:10px; height:16px; background:
   max-width:calc(100vw - 24px);
   transform:translateX(calc(100% + 24px));
 }
+.map-history-list { display:flex; flex-direction:column; gap:8px; }
+.map-history-item { display:grid; grid-template-columns:auto 1fr; gap:8px; padding:9px 0; border-bottom:1px dashed var(--border); }
+.map-history-time { color:var(--txt-3); font:500 10px var(--mono); white-space:nowrap; }
+.map-history-targets { color:var(--txt-2); font-size:11px; line-height:1.5; }
 .alert-summary-panel.open { transform:none; }
 .alert-summary-meta {
   margin:12px 0;
@@ -1175,7 +1229,6 @@ html[data-theme="light"] .target-block-label { background:rgba(244,251,250,.88);
 <body>
 
 <div id="map"></div>
-<div id="snowfall" aria-hidden="true"><span class="snow-layer"></span><span class="snow-layer"></span><span class="snow-layer"></span></div>
 <div id="centerCrosshair" aria-hidden="true"><div class="ch-h"></div><div class="ch-v"></div></div>
 <div id="radarSweep" aria-hidden="true"></div>
 <div id="jsError"></div>
@@ -1194,8 +1247,12 @@ html[data-theme="light"] .target-block-label { background:rgba(244,251,250,.88);
 <header id="topbar">
   <div class="brand">
     <span class="tb-ws" id="wsStatus" title="Зв'язок із сервером"></span>
-    <span class="brand-name">Вартовий-Радар</span>
-    <span class="brand-sub">v7.7 · повітряні загрози</span>
+    <span class="brand-avatar" aria-label="Аватарка Фламінго">
+      <img src="/avatar-winter.svg" alt="" width="38" height="38">
+      <i class="brand-santa-hat" aria-hidden="true"></i>
+    </span>
+    <span class="brand-name">Фламінго</span>
+    <span class="brand-sub">v7.7 · зимовий режим · повітряні загрози</span>
   </div>
   <div class="tb-stat"><span class="lbl">цілей</span><span class="val" id="tbTargets">0</span></div>
   <div class="tb-clock"><span class="t2">Київ</span><span class="t1" id="tbClock">--:--:--</span></div>
@@ -1212,6 +1269,9 @@ html[data-theme="light"] .target-block-label { background:rgba(244,251,250,.88);
 <nav id="floatingBtns">
   <button class="fbtn" id="settingsBtn" title="Налаштування" aria-label="Налаштування" aria-controls="settingsPanel" aria-expanded="false">
     <svg width="18" height="18" viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="9" cy="7" r="2" fill="var(--bg)"/><circle cx="15" cy="12" r="2" fill="var(--bg)"/><circle cx="8" cy="17" r="2" fill="var(--bg)"/></svg>
+  </button>
+  <button class="fbtn" id="mapHistoryBtn" title="Запис карти за добу" aria-label="Відкрити запис карти за добу" aria-expanded="false">
+    <svg width="18" height="18" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/><path d="M5 3v4H1"/></svg>
   </button>
   <button class="fbtn" id="alertsBtn" title="Повітряні тривоги" aria-label="Відкрити список повітряних тривог" aria-expanded="false">
     <svg width="18" height="18" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
@@ -1277,14 +1337,16 @@ html[data-theme="light"] .target-block-label { background:rgba(244,251,250,.88);
     <div class="row" id="crosshairOpacityRow"><label>Прозорість перехрестя</label><input type="range" id="crosshairOpacityRange" class="rng" min="15" max="100" value="70" step="5"></div>
     <div class="row"><label>Назви районів при наведенні</label><div id="toggleRaionLabels" class="switch" role="switch" aria-label="Назви районів при наведенні" aria-checked="false" tabindex="0"></div></div>
     <div class="row"><label>Розмір об'єктів</label><input type="range" id="objectSizeRange" class="rng" min="60" max="160" value="100" step="5"></div>
+    <div class="row"><label for="bplaColorInput">Колір БПЛА</label><input type="color" id="bplaColorInput" value="#d90047" aria-label="Колір БПЛА" style="width:52px;height:32px;padding:3px;border:1px solid var(--border-strong);border-radius:6px;background:var(--bg-2)"></div>
+    <div class="row"><label for="planeColorInput">Колір авіації</label><input type="color" id="planeColorInput" value="#7dd3fc" aria-label="Колір авіації" style="width:52px;height:32px;padding:3px;border:1px solid var(--border-strong);border-radius:6px;background:var(--bg-2)"></div>
+    <div class="row"><label for="missileColorInput">Колір ракет</label><input type="color" id="missileColorInput" value="#ff667f" aria-label="Колір ракет" style="width:52px;height:32px;padding:3px;border:1px solid var(--border-strong);border-radius:6px;background:var(--bg-2)"></div>
     <div class="group-title">Зимова атмосфера</div>
-    <div class="row"><label>Зимова тема</label><div id="toggleWinterMode" class="switch" role="switch" aria-label="Зимова тема" aria-checked="true" tabindex="0"></div></div>
-    <div class="row"><label>Легкий снігопад</label><div id="toggleSnowfall" class="switch" role="switch" aria-label="Легкий снігопад" aria-checked="true" tabindex="0"></div></div>
+    <div class="row"><label>Зимова тема</label><div id="toggleWinterMode" class="switch" role="switch" aria-label="Зимова тема" aria-checked="false" tabindex="0"></div></div>
     <p class="note">Сніг можна вимкнути будь-коли; він не заважає натисканням на карту.</p>
     <p class="note">Жовтий рівень — дронова небезпека, червоний — ракетна. Дані: alerts.in.ua</p>
 
     <div class="group-title">Водяний знак</div>
-    <div class="row"><label for="watermarkTextInput">Текст позначки</label><input id="watermarkTextInput" class="sel" type="text" maxlength="48" placeholder="Наприклад: Вартовий-Радар" style="max-width:190px"></div>
+    <div class="row"><label for="watermarkTextInput">Текст позначки</label><input id="watermarkTextInput" class="sel" type="text" maxlength="48" placeholder="Наприклад: Фламінго" style="max-width:190px"></div>
     <div class="row"><label>Прозорість знака</label><input type="range" id="watermarkOpacityRange" class="rng" min="5" max="50" value="18" step="1"></div>
     <div class="row"><label>Щільність знака</label><input type="range" id="watermarkDensityRange" class="rng" min="60" max="180" value="100" step="10"></div>
 
@@ -1369,6 +1431,21 @@ html[data-theme="light"] .target-block-label { background:rgba(244,251,250,.88);
   </div>
 </aside>
 
+<aside id="mapHistoryPanel" class="panel alert-summary-panel" aria-label="Запис карти за добу" aria-hidden="true" inert>
+  <div class="panel-header">
+    <h2>Запис за добу <span id="mapHistoryCount">0</span></h2>
+    <button class="panel-close" id="mapHistoryClose" aria-label="Закрити запис карти">✕</button>
+  </div>
+  <div class="panel-body">
+    <div id="mapHistoryMeta" class="alert-summary-meta">Запис зберігається в браузері</div>
+    <div id="mapHistoryList" class="map-history-list"></div>
+    <div class="alert-report-actions">
+      <button id="downloadMapHistory" type="button" class="sel">Експорт CSV</button>
+      <button id="clearMapHistory" type="button" class="sel admin-danger">Очистити</button>
+    </div>
+  </div>
+</aside>
+
 <div id="adminModal" role="dialog" aria-modal="true" aria-label="Админ-панель" aria-hidden="true">
   <div class="admin-shell">
     <header class="admin-shell-header">
@@ -1413,7 +1490,6 @@ html[data-theme="light"] .target-block-label { background:rgba(244,251,250,.88);
             <button id="adminToggleDynamicMapBtn" type="button" class="sel">Атмосфера карты: выкл.</button>
             <button id="adminToggleRadarSweepBtn" type="button" class="sel">Скан радара: выкл.</button>
             <button id="adminToggleWinterBtn" type="button" class="sel">Зимняя тема: вкл.</button>
-            <button id="adminToggleSnowfallBtn" type="button" class="sel">Снегопад: вкл.</button>
           </div>
         </article>
         <article class="admin-card admin-card-wide">
@@ -1430,6 +1506,21 @@ html[data-theme="light"] .target-block-label { background:rgba(244,251,250,.88);
           <div class="row" style="margin-top:8px">
             <button id="setClosedTextBtn" type="button" class="sel" style="flex:1">Сохранить текст закрытия</button>
             <button id="resetClosedTextBtn" type="button" class="sel" style="flex:1">Сбросить текст</button>
+          </div>
+        </article>
+        <article class="admin-card global-marker-card">
+          <h3>Глобальные метки карты</h3>
+          <p class="note">Кликните «Взрыв» или «Сбитие», затем выберите точку на карте для всех посетителей.</p>
+          <div class="global-settlement-search">
+            <input id="globalSettlementInput" type="search" class="sel" autocomplete="off"
+              placeholder="Населённый пункт: Киев, Харьков...">
+            <button id="globalSettlementFindBtn" type="button" class="sel">Найти НП</button>
+          </div>
+          <div id="globalSettlementStatus" class="global-settlement-status">НП не выбран.</div>
+          <div class="global-marker-actions">
+            <button id="addExplosionMarkerBtn" type="button" class="sel">💥 Взрыв</button>
+            <button id="addDownedMarkerBtn" type="button" class="sel">🎯 Сбитие</button>
+            <button id="clearGlobalMarkersBtn" type="button" class="sel admin-danger">Убрать все метки</button>
           </div>
         </article>
         <article class="admin-card">
@@ -1503,6 +1594,10 @@ const defaultSettings = {
     showNameLabel: false,
     showUkraineMask: true,
     objColor: "blue",
+    objectColor: "#d90047",
+    bplaColor: "#d90047",
+    planeColor: "#7dd3fc",
+    missileColor: "#ff667f",
     showThreatZones: true,
     showAirAlerts: true,
     alertSound: false,
@@ -1516,13 +1611,13 @@ const defaultSettings = {
     savedDistrict: "",
     alertHistory: [],
     mapStyle: "tactical",
-    winterMode: true,
-    snowfall: true,
+    winterMode: false,
+    snowfall: false,
     theme: "dark",
     accentColor: "amber",
     densityMode: "comfortable",
     animationSpeed: 100,
-    watermarkText: "Вартовий-Радар",
+    watermarkText: "Фламінго",
     watermarkOpacity: 18,
     watermarkDensity: 100,
     contrastMode: "normal",
@@ -1576,6 +1671,7 @@ function saveSettings() {
             viewPreset: settings.viewPreset,
             objectSize: settings.objectSize,
             iconOutline: settings.iconOutline,
+            objectColor: settings.objectColor,
             mapLayer: currentMapKey
         }));
     } catch (e) {}
@@ -1594,13 +1690,13 @@ settings.alertLevelFilter = ["all", "red", "yellow"].includes(settings.alertLeve
 settings.crosshairOpacity = Math.max(0.15, Math.min(1, Number(settings.crosshairOpacity) || 0.7));
 settings.showRaionLabels = !!settings.showRaionLabels;
 settings.mapStyle = ["tactical", "night", "mono", "standard"].includes(settings.mapStyle) ? settings.mapStyle : "tactical";
-settings.winterMode = settings.winterMode !== false;
-settings.snowfall = settings.snowfall !== false;
+settings.winterMode = settings.winterMode === true;
+settings.snowfall = false;
 settings.theme = ["dark", "light"].includes(settings.theme) ? settings.theme : "dark";
 settings.accentColor = ["amber", "cyan", "violet", "green"].includes(settings.accentColor) ? settings.accentColor : "amber";
 settings.densityMode = ["comfortable", "compact"].includes(settings.densityMode) ? settings.densityMode : "comfortable";
 settings.animationSpeed = Math.max(60, Math.min(140, Number(settings.animationSpeed) || 100));
-settings.watermarkText = String(settings.watermarkText || "Вартовий-Радар").trim().slice(0, 48) || "Вартовий-Радар";
+settings.watermarkText = String(settings.watermarkText || "Фламінго").trim().slice(0, 48) || "Фламінго";
 settings.watermarkOpacity = Math.max(5, Math.min(50, Number(settings.watermarkOpacity) || 18));
 settings.watermarkDensity = Math.max(60, Math.min(180, Number(settings.watermarkDensity) || 100));
 settings.contrastMode = settings.contrastMode === "high" ? "high" : "normal";
@@ -1715,7 +1811,7 @@ const uiTranslations = {
         "Адміністратор": "Администратор", "Увійти": "Войти", "Сховати": "Скрыть",
         "Показати панель": "Показать панель", "Повернути інтерфейс": "Вернуть интерфейс",
         "цілей": "целей",
-        "Вартовий-Радар v7.7 — моніторинг повітряних загроз": "Вартовий-Радар v7.7 — мониторинг воздушных угроз",
+        "Фламінго v7.7 — моніторинг повітряних загроз": "Фламінго v7.7 — мониторинг воздушных угроз",
         "v7.7 · повітряні загрози": "v7.7 · воздушные угрозы",
         "Зв'язок із сервером": "Связь с сервером", "Сховати інтерфейс": "Скрыть интерфейс",
         "Вибери район, щоб відфільтрувати тривоги.": "Выберите район, чтобы фильтровать тревоги.",
@@ -1798,7 +1894,7 @@ const uiTranslations = {
         "Адміністратор": "Administrator", "Увійти": "Sign in", "Сховати": "Hide",
         "Показати панель": "Show panel", "Повернути інтерфейс": "Restore interface",
         "цілей": "targets",
-        "Вартовий-Радар v7.7 — моніторинг повітряних загроз": "Vartovyi-Radar v7.7 — air threat monitoring",
+        "Фламінго v7.7 — моніторинг повітряних загроз": "Flamingo v7.7 — air threat monitoring",
         "v7.7 · повітряні загрози": "v7.7 · air threats",
         "Зв'язок із сервером": "Server connection", "Сховати інтерфейс": "Hide interface",
         "Вибери район, щоб відфільтрувати тривоги.": "Select a district to filter alerts.",
@@ -1872,7 +1968,7 @@ function translateSubtree(node) {
 }
 function applyInterfaceLanguage() {
     document.documentElement.lang = settings.language;
-    document.title = translateUiText("Вартовий-Радар v7.7 — моніторинг повітряних загроз");
+    document.title = translateUiText("Фламінго v7.7 — моніторинг повітряних загроз");
     const languageSelect = document.getElementById("languageSelect");
     if (languageSelect) languageSelect.value = settings.language;
     translateSubtree(document.body);
@@ -2055,7 +2151,7 @@ const watermarkDensityRange = document.getElementById("watermarkDensityRange");
 if (watermarkTextInput) {
     watermarkTextInput.value = settings.watermarkText;
     watermarkTextInput.addEventListener("input", () => {
-        settings.watermarkText = watermarkTextInput.value.trim().slice(0, 48) || "Вартовий-Радар";
+        settings.watermarkText = watermarkTextInput.value.trim().slice(0, 48) || "Фламінго";
         saveSettings();
     });
 }
@@ -2268,6 +2364,32 @@ const SPAWN_TEMPLATES = [
     { id:"su30", name:"Су-30", img:"/icons/su30.png", realSpeed:2100, type:"Су-30", emoji:"✈️", color:"#cc0000", typeCode:"АВ", modifier:"(а)" }
 ];
 
+const AVIACONTROL_ICON_MAP = {
+    geran2: "icons/aviacontrol/shahed.svg",
+    geran3: "icons/aviacontrol/shahed.svg",
+    geran4: "icons/aviacontrol/shahed.svg",
+    geran5: "icons/aviacontrol/shahed-reakt.svg",
+    molniya: "icons/aviacontrol/molniya.svg",
+    zala: "icons/aviacontrol/rozvid.svg",
+    banderol: "icons/aviacontrol/banderol.svg",
+    fpv: "icons/aviacontrol/fpv.svg",
+    kab: "icons/aviacontrol/kab-original.svg",
+    ballistic: "icons/aviacontrol/balistika.svg",
+    kalibr: "icons/aviacontrol/krilata.svg",
+    x101: "icons/aviacontrol/krilata.svg",
+    mig31k: "icons/aviacontrol/taktavia.svg",
+    tu22: "icons/aviacontrol/taktavia.svg",
+    tu95ms: "icons/aviacontrol/taktavia.svg",
+    tu160: "icons/aviacontrol/taktavia.svg",
+    su34: "icons/aviacontrol/taktavia.svg",
+    su35: "icons/aviacontrol/taktavia.svg",
+    su57: "icons/aviacontrol/taktavia.svg",
+    su30: "icons/aviacontrol/taktavia.svg"
+};
+SPAWN_TEMPLATES.forEach(function (tpl) {
+    if (AVIACONTROL_ICON_MAP[tpl.id]) tpl.img = AVIACONTROL_ICON_MAP[tpl.id];
+});
+
 /* ═══ Иконки объектов: цельный силуэт + запасные иконки ═══
    1) Если файл маски (/icons/*.png) не загрузился, маска считается прозрачной
       и объект невидим -> до загрузки ставим встроенный SVG-силуэт.
@@ -2390,26 +2512,8 @@ const SPAWN_TEMPLATES = [
             im.src = url;
         });
     };
-    SPAWN_TEMPLATES.forEach(function (tpl) {
-        const src0 = String(tpl.img || "");
-        if (!src0) return;
-        if (tpl.id === "molniya") return; // Молния — исключение: остаётся с оригинальными деталями
-        const remote = !/^data:/i.test(src0);
-        let realDone = false;
-        if (remote) {
-            tpl.imgRemote = src0;
-            tpl.img = FALLBACK_BY_ID[tpl.id] || FALLBACK[kindOf(tpl)];
-        }
-        solidify(tpl.img).then(function (u) {
-            if (u && !realDone) { tpl.img = u; scheduleRefresh(); }
-        });
-        if (remote) {
-            solidify(src0).then(function (u) {
-                if (!u) return; // файла нет — остаётся встроенный силуэт
-                realDone = true; tpl.img = u; scheduleRefresh();
-            });
-        }
-    });
+    // Ассеты уже представлены готовыми SVG-масками; растеризация при старте отключена.
+    scheduleRefresh();
 })();
 
 function findTemplateByType(type) {
@@ -2605,6 +2709,7 @@ const trajectoryLayer = L.layerGroup().addTo(map);
 const flyersLayer = L.layerGroup().addTo(map);
 const lostTargetLayer = L.layerGroup().addTo(map);
 const threatZonesLayer = L.layerGroup().addTo(map);
+const globalEventMarkersLayer = L.layerGroup().addTo(map);
 
 // Панель для підсвітки районів при наведенні (під маркерами)
 map.createPane("raionHoverPane");
@@ -3550,6 +3655,23 @@ function normalizeAirAlertPayload(raw) {
         return out;
     }
     // 4) Открытый формат: { states: { "Київська область": { alertnow: true } } }
+    // Или массив: [{ name: "Київська область", alert: true }]
+    if (Array.isArray(raw.states)) {
+        for (const state of raw.states) {
+            if (!state) continue;
+            const active = state.alert === true || state.alert === 'true'
+                || state.alertnow === true || state.alertnow === 'true';
+            if (!active) continue;
+            const name = String(state.name || state.regionName || state.name_en || '').trim();
+            if (!name) continue;
+            out.regions.push({
+                regionName: name,
+                level: lvl(state, [state]),
+                activeAlerts: [state]
+            });
+        }
+        return out;
+    }
     if (raw.states && typeof raw.states === 'object') {
         for (const [name, v] of Object.entries(raw.states)) {
             if (v && (v.alertnow === true || v.alertnow === 'true' || v.alert === true)) {
@@ -3562,7 +3684,6 @@ function normalizeAirAlertPayload(raw) {
     return null;
 }
 const AIR_ALERT_SOURCES = [
-    '/api/ukrainealarm',
     '/api/air-alerts',
     'https://ubilling.net.ua/aerialalerts/'   // открытый резервный источник (только по областям)
 ];
@@ -3848,6 +3969,29 @@ applyRaionLabelsVisibility();
 
 /* ─── Розмір об'єктів ─── */
 const objectSizeRange = document.getElementById('objectSizeRange');
+const categoryColorInputs = [
+    { id: 'bplaColorInput', key: 'bplaColor', fallback: '#d90047' },
+    { id: 'planeColorInput', key: 'planeColor', fallback: '#7dd3fc' },
+    { id: 'missileColorInput', key: 'missileColor', fallback: '#ff667f' }
+];
+for (const inputConfig of categoryColorInputs) {
+    const input = document.getElementById(inputConfig.id);
+    if (!input) continue;
+    const current = /^#[0-9a-f]{6}$/i.test(String(settings[inputConfig.key] || ""))
+        ? settings[inputConfig.key]
+        : inputConfig.fallback;
+    input.value = current;
+    input.addEventListener('input', function () {
+        const value = String(this.value || '').toLowerCase();
+        if (!/^#[0-9a-f]{6}$/i.test(value)) return;
+        settings[inputConfig.key] = value;
+        settings.objectColor = value;
+        refreshObjectColors();
+        refreshObjectSizes();
+        saveSettings();
+    });
+}
+
 if (objectSizeRange) {
     const pct = Math.round((Number(settings.objectSize) || 1) * 100);
     objectSizeRange.value = String(Math.max(60, Math.min(160, pct)));
@@ -4007,11 +4151,21 @@ function updateAllInfoBlocks() {
 map.on("move zoom viewreset moveend zoomend", updateAllInfoBlocks);
 
 // На Google Satellite объекты всегда белые.
-// На Dark Radar с включёнными тревогами — белые, без тревог — синие.
-// На остальных картах объекты остаются красными.
-function currentObjColorHex() {
+// На Dark Radar с включёнными тревогами — белые, выбранный цвет ниже не перекрывается.
+function currentObjColorHex(tpl) {
     if (currentMapKey === "google_sat") return "#ffffff";
-    return currentMapKey === "dark_radar" ? (settings.showAirAlerts ? "#ffffff" : OBJ_COLORS.blue.hex) : OBJ_COLORS.red.hex;
+    if (currentMapKey === "dark_radar" && settings.showAirAlerts) return "#ffffff";
+    if (tpl) {
+        if (tpl.typeCode === "АВ") {
+            return /^#[0-9a-f]{6}$/i.test(String(settings.planeColor || "")) ? settings.planeColor : "#7dd3fc";
+        }
+        if (tpl.typeCode === "БР" || tpl.typeCode === "КР" || tpl.typeCode === "ГЗР" || tpl.typeCode === "КАБ") {
+            return /^#[0-9a-f]{6}$/i.test(String(settings.missileColor || "")) ? settings.missileColor : "#ff667f";
+        }
+        return /^#[0-9a-f]{6}$/i.test(String(settings.bplaColor || "")) ? settings.bplaColor : "#d90047";
+    }
+    const custom = /^#[0-9a-f]{6}$/i.test(String(settings.objectColor || "")) ? String(settings.objectColor) : "";
+    return custom || (currentMapKey === "dark_radar" ? OBJ_COLORS.blue.hex : OBJ_COLORS.red.hex);
 }
 // Подписи: на обычных картах чёрные; на Dark Radar — синие,
 // а при белых объектах (спутник / активные тревоги) — белые.
@@ -4055,10 +4209,11 @@ function getTemplateSpriteSize(tpl) {
     return Math.max(14, Math.round(base * factor));
 }
 function refreshObjectColors() {
-    const color = currentObjColorHex();
     const filter = objectSpriteCssFilter();
     document.body.classList.toggle('dark-alert-objects', currentMapKey === 'google_sat' || (currentMapKey === 'dark_radar' && settings.showAirAlerts));
     flyers.forEach(function (f) {
+        const tpl = f.template || findTemplateByType(f.ev && f.ev.type);
+        const color = currentObjColorHex(tpl);
         const icon = f.marker && f.marker.getElement();
         const sprite = icon && icon.querySelector(".uav-sprite");
         if (sprite) {
@@ -4103,7 +4258,7 @@ function objectOutlineFilter() {
 
 function renderUavImage(tpl, angle) {
     angle = geran3VisualAngle(tpl, angle);
-    const color = currentObjColorHex();
+    const color = currentObjColorHex(tpl);
     const image = String(tpl && tpl.img || "");
     const safeImage = image.replace(/\\/g, "/").replace(/"/g, "%22").replace(/'/g, "%27");
     const box = getObjectIconSizePx();
@@ -4272,6 +4427,12 @@ function jitterGroup(coord, index, total) {
     const dLat = Math.cos(angle) * distKm / 111;
     const dLng = Math.sin(angle) * distKm / (111 * Math.cos(coord[0] * Math.PI / 180));
     return [coord[0] + dLat, coord[1] + dLng];
+}
+function isValidLatLng(coord) {
+    return Array.isArray(coord) && coord.length >= 2
+        && Number.isFinite(Number(coord[0])) && Number.isFinite(Number(coord[1]))
+        && Number(coord[0]) >= -90 && Number(coord[0]) <= 90
+        && Number(coord[1]) >= -180 && Number(coord[1]) <= 180;
 }
 
 const threatZones = new Map();
@@ -4491,6 +4652,7 @@ function createFlyerInternal(ev, overrideFrom) {
         const path = (spawnFrom && Number.isFinite(spawnFrom[0]) && Number.isFinite(spawnFrom[1]))
             ? [spawnFrom, [Number(toCoord[0]), Number(toCoord[1])]]
             : ev.path.slice();
+        if (!path.every(isValidLatLng)) return;
         let totalKm = 0;
         const dists = [0];
         for (let i = 1; i < path.length; i++) {
@@ -4545,7 +4707,7 @@ function createFlyerInternal(ev, overrideFrom) {
     // ═══ PATROL (круговое движение по маршруту) ═══
     if (ev.patrol && ev.path && ev.path.length > 1) {
         const tpl = (ev.templateId && SPAWN_TEMPLATES.find(function (t) { return t.id === ev.templateId; })) || findTemplateByType(ev.type) || SPAWN_TEMPLATES.find(function (t) { return t.id === 'geran2'; }) || SPAWN_TEMPLATES[0];
-        const patrolPath = ev.path.slice();
+        const patrolPath = ev.path.filter(isValidLatLng).map(function (p) { return [Number(p[0]), Number(p[1])]; });
 
         let totalKm = 0;
         const dists = [0];
@@ -4597,7 +4759,8 @@ function createFlyerInternal(ev, overrideFrom) {
 
     // ═══ Обычная цель — с плавным движением ═══
     if (!ev.to || !ev.to.coord) return;
-    const to = jitterGroup(ev.to.coord, ev.groupIndex || 0, ev.groupTotal || 1);
+    if (!isValidLatLng(ev.to.coord)) return;
+    const to = jitterGroup([Number(ev.to.coord[0]), Number(ev.to.coord[1])], ev.groupIndex || 0, ev.groupTotal || 1);
 
     const tpl = (ev.templateId && SPAWN_TEMPLATES.find(function (t) { return t.id === ev.templateId; })) || findTemplateByType(ev.type) || SPAWN_TEMPLATES.find(function (t) { return t.id === 'geran2'; }) || SPAWN_TEMPLATES[0];
     const icon = createObjectIconByTemplate(tpl, ev.azimuth || 0);
@@ -4689,7 +4852,12 @@ function animateFlyers() {
         if (f.oneShot) {
             const pts = f.smoothPath, dists = f.smoothDistances, total = f.smoothTotalKm;
             if (!pts || pts.length < 2 || !total) { removeFlyer(f, false); flyers.splice(i, 1); continue; }
-            const elapsedSec = Math.min(f.flightSeconds, (now - f.startTime) / 1000);
+            const elapsedSec = Math.max(0, Math.min(f.flightSeconds, (now - f.startTime) / 1000));
+            if (elapsedSec >= f.flightSeconds) {
+                removeFlyer(f, false);
+                flyers.splice(i, 1);
+                continue;
+            }
             const targetDist = total * (elapsedSec / f.flightSeconds);
             let idx = 0;
             while (idx < pts.length - 2 && dists[idx + 1] <= targetDist) idx++;
@@ -4724,9 +4892,9 @@ function animateFlyers() {
         // ═══ ПАТРУЛЬ ═══
         if (f.patrolLoop) {
             const pts = f.smoothPath, dists = f.smoothDistances, total = f.smoothTotalKm;
-            if (!pts || pts.length < 2 || !total) { removeFlyer(f, false); flyers.splice(i, 1); continue; }
+            if (!pts || pts.length < 2 || !total || !(f.flightSeconds > 0)) { removeFlyer(f, false); flyers.splice(i, 1); continue; }
 
-            const elapsedSec = ((now - f.startTime) / 1000) % f.flightSeconds;
+            const elapsedSec = (Math.max(0, (now - f.startTime) / 1000) % f.flightSeconds);
             const targetDist = total * (elapsedSec / f.flightSeconds);
 
             let idx = 0;
@@ -4945,7 +5113,7 @@ function handleUpdate(data) {
     // ═══ ПАТРУЛЬ — обновляем маршрут если изменился ═══
     if (target.patrolLoop) {
         if (data.path && data.path.length > 1) {
-            const newPath = data.path.slice();
+            const newPath = data.path.filter(isValidLatLng).map(function (p) { return [Number(p[0]), Number(p[1])]; });
             let newTotal = 0;
             const newDists = [0];
             for (let i = 1; i < newPath.length; i++) {
@@ -4966,10 +5134,14 @@ function handleUpdate(data) {
                     target.smoothPath = newPath;
                     target.smoothDistances = newDists;
                     target.smoothTotalKm = newTotal;
-                    target.flightSeconds = (newTotal / (data.realSpeed || 500)) * 3600;
+                    const patrolSpeed = Number(data.realSpeed) > 0 ? Number(data.realSpeed) : 500;
+                    target.flightSeconds = Math.max(1, (newTotal / patrolSpeed) * 3600);
                     if (target.track) {
                         try { target.track.setLatLngs(newPath); } catch (e) {}
                     }
+                    const currentPos = target.renderPos ? target.renderPos.slice()
+                        : (target.marker ? [target.marker.getLatLng().lat, target.marker.getLatLng().lng] : newPath[0].slice());
+                    syncPatrolPhaseToPos(target, currentPos);
                 }
             }
         }
@@ -4977,33 +5149,41 @@ function handleUpdate(data) {
 
     // ═══ ОБЫЧНАЯ ЦЕЛЬ — запускаем плавный переход ═══
     if (target._staticPoint && !target._seg && data.to && data.to.coord) {
-        const newServerPos = data.to.coord.slice();
+        const rawLat = Number(data.to.coord[0]);
+        const rawLng = Number(data.to.coord[1]);
+        if (!Number.isFinite(rawLat) || !Number.isFinite(rawLng)
+            || rawLat < -90 || rawLat > 90 || rawLng < -180 || rawLng > 180) {
+            target.lastServerUpdate = Date.now();
+        } else {
+            const newServerPos = [rawLat, rawLng];
 
-        const currentRenderPos = target.renderPos ? target.renderPos.slice() : target.serverPos.slice();
+            const currentRenderPos = target.renderPos ? target.renderPos.slice() : target.serverPos.slice();
 
-        target._prevServerPos = target.serverPos.slice();
-        target.serverPos = newServerPos;
-        target.targetPos = newServerPos;
-        target.renderFromPos = currentRenderPos;
-        target.transitionStart = Date.now();
+            target._prevServerPos = target.serverPos.slice();
+            target.serverPos = newServerPos;
+            target.targetPos = newServerPos;
+            target.renderFromPos = currentRenderPos;
+            target.transitionStart = Date.now();
 
-        target.prevBearing = target.angle;
-        // Курс по реальному смещению координат, azimuth API — только запасной
-        {
-            const fromPos = target._prevServerPos || currentRenderPos;
-            const toPos = newServerPos;
-            if (fromPos && toPos && haversineKm(fromPos, toPos) > 0.008) {
-                target.targetBearing = bearing(fromPos, toPos);
-            } else if (Number.isFinite(Number(data.azimuth))) {
-                target.targetBearing = ((Number(data.azimuth) % 360) + 360) % 360;
-            } else {
-                target.targetBearing = target.angle;
+            target.prevBearing = target.angle;
+            // Курс по реальному смещению координат, azimuth API — только запасной
+            {
+                const fromPos = target._prevServerPos || currentRenderPos;
+                const toPos = newServerPos;
+                if (fromPos && toPos && haversineKm(fromPos, toPos) > 0.008) {
+                    target.targetBearing = bearing(fromPos, toPos);
+                } else if (Number.isFinite(Number(data.azimuth))) {
+                    target.targetBearing = ((Number(data.azimuth) % 360) + 360) % 360;
+                } else {
+                    target.targetBearing = target.angle;
+                }
             }
+
+            const updateSpeed = Number(data.realSpeed);
+            if (Number.isFinite(updateSpeed) && updateSpeed > 0) target.speedKmh = updateSpeed;
+
+            target.lastServerUpdate = Date.now();
         }
-
-        if (data.realSpeed) target.speedKmh = data.realSpeed;
-
-        target.lastServerUpdate = Date.now();
     }
 
     if (target.infoBlockEl) target.infoBlockEl.innerHTML = buildInfoBlockHTML(target.ev, target);
@@ -5124,6 +5304,124 @@ function setAlertsPanelOpen(open) {
     alertsPanel.classList.toggle("open", open);
     alertsPanel.setAttribute("aria-hidden", String(!open));
     alertsPanel.inert = !open;
+
+const MAP_HISTORY_KEY = "flamingo_map_history_v1";
+const MAP_HISTORY_TTL_MS = 24 * 60 * 60 * 1000;
+let mapHistoryStore = [];
+try {
+    const saved = JSON.parse(localStorage.getItem(MAP_HISTORY_KEY) || "[]");
+    if (Array.isArray(saved)) {
+        const cutoff = Date.now() - MAP_HISTORY_TTL_MS;
+        mapHistoryStore = saved.filter(function (item) {
+            return item && Number(item.at) >= cutoff && Array.isArray(item.targets);
+        });
+    }
+} catch (e) { mapHistoryStore = []; }
+
+function saveMapHistoryStore() {
+    try { localStorage.setItem(MAP_HISTORY_KEY, JSON.stringify(mapHistoryStore)); } catch (e) {}
+}
+
+function recordMapSnapshot() {
+    const counts = new Map();
+    flyers.forEach(function (flyer) {
+        if (!flyer || !flyer.marker) return;
+        const tpl = flyer.template || findTemplateByType(flyer.ev && flyer.ev.type);
+        const name = String(tpl && (tpl.name || tpl.type) || "Об'єкт");
+        counts.set(name, (counts.get(name) || 0) + 1);
+    });
+    const targets = Array.from(counts.entries()).map(function (entry) {
+        return { name: entry[0], count: entry[1] };
+    });
+    const now = Date.now();
+    const last = mapHistoryStore[mapHistoryStore.length - 1];
+    if (last && now - Number(last.at) < 5 * 60 * 1000) {
+        if (JSON.stringify(last.targets) === JSON.stringify(targets)) return;
+    }
+    mapHistoryStore.push({ at: now, targets: targets });
+    mapHistoryStore = mapHistoryStore.filter(function (item) { return now - Number(item.at) <= MAP_HISTORY_TTL_MS; });
+    saveMapHistoryStore();
+    renderMapHistory();
+}
+
+function renderMapHistory() {
+    const list = document.getElementById("mapHistoryList");
+    const count = document.getElementById("mapHistoryCount");
+    const meta = document.getElementById("mapHistoryMeta");
+    if (!list || !count || !meta) return;
+    const cutoff = Date.now() - MAP_HISTORY_TTL_MS;
+    mapHistoryStore = mapHistoryStore.filter(function (item) { return Number(item.at) >= cutoff; });
+    count.textContent = String(mapHistoryStore.length);
+    list.replaceChildren();
+    if (!mapHistoryStore.length) {
+        meta.textContent = "Записів за останню добу ще немає";
+        return;
+    }
+    const last = mapHistoryStore[mapHistoryStore.length - 1];
+    meta.textContent = "Останній запис: " + new Intl.DateTimeFormat(getInterfaceLocale(), {
+        dateStyle: "short", timeStyle: "medium"
+    }).format(new Date(last.at));
+    mapHistoryStore.slice().reverse().slice(0, 24).forEach(function (item) {
+        const row = document.createElement("div");
+        row.className = "map-history-item";
+        const time = document.createElement("time");
+        time.className = "map-history-time";
+        time.dateTime = new Date(item.at).toISOString();
+        time.textContent = new Intl.DateTimeFormat(getInterfaceLocale(), {
+            hour: "2-digit", minute: "2-digit"
+        }).format(new Date(item.at));
+        const targets = document.createElement("div");
+        targets.className = "map-history-targets";
+        targets.textContent = item.targets.length
+            ? item.targets.map(function (target) { return target.name + " ×" + target.count; }).join(" · ")
+            : "Об'єктів не виявлено";
+        row.append(time, targets);
+        list.appendChild(row);
+    });
+}
+
+function downloadMapHistory() {
+    recordMapSnapshot();
+    const rows = [["Час", "Тип об'єкта", "Кількість"]];
+    mapHistoryStore.forEach(function (item) {
+        const at = new Date(item.at).toISOString();
+        if (!item.targets.length) rows.push([at, "Об'єктів не виявлено", 0]);
+        item.targets.forEach(function (target) { rows.push([at, target.name, target.count]); });
+    });
+    const csv = rows.map(function (row) {
+        return row.map(function (value) {
+            return '"' + String(value).replace(/"/g, '""') + '"';
+        }).join(";");
+    }).join("\n");
+    const blob = new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "flamingo-map-history-" + new Date().toISOString().slice(0, 10) + ".csv";
+    document.body.appendChild(link); link.click(); link.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+}
+
+const mapHistoryPanel = document.getElementById("mapHistoryPanel");
+const mapHistoryButton = document.getElementById("mapHistoryBtn");
+function setMapHistoryPanelOpen(open) {
+    mapHistoryPanel.classList.toggle("open", open);
+    mapHistoryPanel.setAttribute("aria-hidden", String(!open));
+    mapHistoryPanel.inert = !open;
+    mapHistoryButton.setAttribute("aria-expanded", String(open));
+    if (open) renderMapHistory();
+}
+mapHistoryButton.onclick = function () { setMapHistoryPanelOpen(!mapHistoryPanel.classList.contains("open")); };
+document.getElementById("mapHistoryClose").onclick = function () { setMapHistoryPanelOpen(false); };
+document.getElementById("downloadMapHistory").onclick = downloadMapHistory;
+document.getElementById("clearMapHistory").onclick = function () {
+    mapHistoryStore = [];
+    saveMapHistoryStore();
+    renderMapHistory();
+};
+recordMapSnapshot();
+setInterval(recordMapSnapshot, 5 * 60 * 1000);
+
     alertsButton.setAttribute("aria-expanded", String(open));
 }
 alertsButton.onclick = () => setAlertsPanelOpen(!alertsPanel.classList.contains("open"));
@@ -5195,7 +5493,7 @@ async function shareCurrentMapView() {
         url.searchParams.set("names", settings.showNameLabel ? "1" : "0");
         if (navigator.share) {
             try {
-                await navigator.share({ title: "Вартовий-Радар", url: url.href });
+                await navigator.share({ title: "Фламінго", url: url.href });
                 return;
             } catch (error) {
                 if (error && error.name === "AbortError") return;
@@ -5448,6 +5746,49 @@ if ("serviceWorker" in navigator) {
 document.getElementById("mapSelect").onchange = function() { setMapLayer(this.value); };
 
 // ─── Адмін-панель: глобальне керування сайтом ───
+const globalEventMarkers = new Map();
+function escapeHtml(value) {
+    return String(value ?? "").replace(/[&<>"']/g, function (char) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char];
+    });
+}
+function renderGlobalEventMarkers(markers) {
+    if (!globalEventMarkersLayer || typeof L === "undefined") return;
+    const nextIds = new Set();
+    for (const markerData of Array.isArray(markers) ? markers : []) {
+        if (!markerData || !["explosion", "downed"].includes(markerData.type)
+            || !Number.isFinite(Number(markerData.lat)) || !Number.isFinite(Number(markerData.lng))) continue;
+        const id = String(markerData.id);
+        nextIds.add(id);
+        if (globalEventMarkers.has(id)) continue;
+        const isExplosion = markerData.type === "explosion";
+        const icon = L.divIcon({
+            className: "",
+            html: '<div class="global-event-marker ' + markerData.type + '" aria-label="' +
+                (isExplosion ? "Взрыв" : "Сбитие") + '">' + (isExplosion ? "💥" : "🎯") + "</div>",
+            iconSize: [30, 30],
+            iconAnchor: [15, 15]
+        });
+        const marker = L.marker([Number(markerData.lat), Number(markerData.lng)], {
+            icon,
+            zIndexOffset: 1600
+        }).addTo(globalEventMarkersLayer);
+        marker.bindPopup(isExplosion
+            ? '<div class="target-popup"><div class="tp-title">Взрыв' +
+                (markerData.name ? ' — ' + escapeHtml(markerData.name) : "") +
+                '</div><div class="tp-row">Глобальная метка администратора</div></div>'
+            : '<div class="target-popup"><div class="tp-title">Сбитие' +
+                (markerData.name ? ' — ' + escapeHtml(markerData.name) : "") +
+                '</div><div class="tp-row">Глобальная метка администратора</div></div>',
+            { maxWidth: 280 });
+        globalEventMarkers.set(id, marker);
+    }
+    for (const [id, marker] of globalEventMarkers) {
+        if (nextIds.has(id)) continue;
+        globalEventMarkersLayer.removeLayer(marker);
+        globalEventMarkers.delete(id);
+    }
+}
 function applySiteControl(state) {
     const isAdmin = window.vartAdminAuthorized === true;
     const overlay = document.getElementById("globalSiteOverlay");
@@ -5467,6 +5808,7 @@ function applySiteControl(state) {
         banner.classList.toggle("visible", !!notice);
     }
     if (noticeInput && !noticeInput.value) noticeInput.value = String(state.notice || "");
+    renderGlobalEventMarkers(state.markers);
     if (status) {
         status.classList.toggle("closed", !!state.closed);
         status.classList.remove("unavailable");
@@ -5489,7 +5831,8 @@ async function readSiteControlResponse(response) {
         throw new Error("Ошибка сервера: HTTP " + response.status);
     }
     if (!data || typeof data.closed !== "boolean"
-        || typeof data.notice !== "string" || typeof data.closedText !== "string") {
+        || typeof data.notice !== "string" || typeof data.closedText !== "string"
+        || (data.markers !== undefined && !Array.isArray(data.markers))) {
         throw new Error("Сервер вернул некорректное состояние сайта.");
     }
     return data;
@@ -5533,7 +5876,7 @@ async function refreshSiteControl() {
     const logEl = document.getElementById("adminLog");
     let authorized = false;
     let adminPassword = "";
-    let lastState = { closed: false, notice: "", closedText: "" };
+    let lastState = { closed: false, notice: "", closedText: "", markers: [] };
     window.vartAdminAuthorized = false;
 
     function openModal() {
@@ -5645,6 +5988,143 @@ async function refreshSiteControl() {
             controlRequest({ closedText: "" }).then(() => addLog("Текст закрытия сброшен")).catch(showAdminError);
         }
     };
+    const explosionMarkerBtn = document.getElementById("addExplosionMarkerBtn");
+    const downedMarkerBtn = document.getElementById("addDownedMarkerBtn");
+    const clearGlobalMarkersBtn = document.getElementById("clearGlobalMarkersBtn");
+    const settlementInput = document.getElementById("globalSettlementInput");
+    const settlementFindBtn = document.getElementById("globalSettlementFindBtn");
+    const settlementStatus = document.getElementById("globalSettlementStatus");
+    let globalMarkerPickType = null;
+    let selectedSettlement = null;
+
+    function stopGlobalMarkerPick() {
+        globalMarkerPickType = null;
+        document.body.classList.remove("global-marker-pick-mode");
+        if (explosionMarkerBtn) explosionMarkerBtn.classList.remove("active");
+        if (downedMarkerBtn) downedMarkerBtn.classList.remove("active");
+    }
+    function startGlobalMarkerPick(type) {
+        if (!authorized) return;
+        stopGlobalMarkerPick();
+        globalMarkerPickType = type;
+        if (selectedSettlement) {
+            const settlement = selectedSettlement;
+            controlRequest({
+                action: "addMarker",
+                type,
+                lat: settlement.lat,
+                lng: settlement.lng,
+                name: settlement.name
+            }).then(() => {
+                if (settlementStatus) settlementStatus.textContent = "Метка поставлена: " + settlement.name;
+                addLog((type === "explosion" ? "Глобальная метка Взрыв" : "Глобальная метка Сбитие") +
+                    " поставлена в НП " + settlement.name);
+                selectedSettlement = null;
+                if (settlementInput) settlementInput.value = "";
+            }).catch(showAdminError);
+            return;
+        }
+        document.body.classList.add("global-marker-pick-mode");
+        if (type === "explosion" && explosionMarkerBtn) explosionMarkerBtn.classList.add("active");
+        if (type === "downed" && downedMarkerBtn) downedMarkerBtn.classList.add("active");
+        closeModal();
+        showAppNotice(type === "explosion"
+            ? "Кликните по карте, чтобы поставить метку Взрыв"
+            : "Кликните по карте, чтобы поставить метку Сбитие");
+    }
+    if (explosionMarkerBtn) explosionMarkerBtn.onclick = function () {
+        if (globalMarkerPickType === "explosion") stopGlobalMarkerPick();
+        else startGlobalMarkerPick("explosion");
+    };
+    if (downedMarkerBtn) downedMarkerBtn.onclick = function () {
+        if (globalMarkerPickType === "downed") stopGlobalMarkerPick();
+        else startGlobalMarkerPick("downed");
+    };
+    if (clearGlobalMarkersBtn) clearGlobalMarkersBtn.onclick = function () {
+        if (!authorized) return;
+        if (!window.confirm("Убрать все глобальные метки Взрыв и Сбитие?")) return;
+        controlRequest({ action: "clearMarkers" })
+            .then(() => addLog("Все глобальные метки карты убраны"))
+            .catch(showAdminError);
+    };
+    if (settlementFindBtn) settlementFindBtn.onclick = async function () {
+        if (!authorized || !settlementInput) return;
+        const query = settlementInput.value.trim();
+        if (query.length < 2) {
+            if (settlementStatus) settlementStatus.textContent = "Введите название населённого пункта.";
+            settlementInput.focus();
+            return;
+        }
+        settlementFindBtn.disabled = true;
+        if (settlementStatus) settlementStatus.textContent = "Поиск НП...";
+        try {
+            const knownCity = typeof MAP_SEARCH_CITIES !== "undefined"
+                ? MAP_SEARCH_CITIES.find(place => {
+                    const normalizedQuery = query.toLowerCase().replace(/[ё]/g, "е");
+                    return [place.names.uk, place.names.ru, place.names.en, ...place.aliases].some(name =>
+                        String(name).toLowerCase().replace(/[ё]/g, "е") === normalizedQuery);
+                })
+                : null;
+            let result = null;
+            if (knownCity) {
+                result = {
+                    lat: knownCity.center[0],
+                    lon: knownCity.center[1],
+                    display_name: knownCity.names[settings.language] || knownCity.names.uk
+                };
+            } else {
+                const params = new URLSearchParams({
+                    q: query + ", Ukraine",
+                    format: "jsonv2",
+                    addressdetails: "1",
+                    limit: "1",
+                    accept_language: "uk",
+                    countrycodes: "ua",
+                    viewbox: "22.0,52.8,40.5,43.8",
+                    bounded: "1"
+                });
+                const response = await fetch("https://nominatim.openstreetmap.org/search?" + params.toString(), {
+                    headers: { "Accept": "application/json" }
+                });
+                if (!response.ok) throw new Error("Поиск НП недоступен");
+                const places = await response.json();
+                result = Array.isArray(places) ? places[0] : null;
+            }
+            if (!result) {
+                if (settlementStatus) settlementStatus.textContent = "НП не найден.";
+                return;
+            }
+            const lat = Number(result.lat);
+            const lng = Number(result.lon);
+            if (!Number.isFinite(lat) || !Number.isFinite(lng)) throw new Error("Некорректные координаты НП");
+            const name = String(result.display_name || query).split(",").slice(0, 3).join(",").trim();
+            selectedSettlement = { lat, lng, name };
+            map.flyTo([lat, lng], Math.max(map.getZoom(), 10), { duration: 0.8 });
+            if (settlementStatus) settlementStatus.textContent = "Выбран НП: " + name;
+            if (settlementInput) settlementInput.value = name;
+            addLog("Найден НП: " + name);
+        } catch (error) {
+            if (settlementStatus) settlementStatus.textContent = error.message || "Не удалось найти НП";
+            showAdminError(error);
+        } finally {
+            settlementFindBtn.disabled = false;
+        }
+    };
+    map.on("click", function (event) {
+        if (!authorized || !globalMarkerPickType) return;
+        const type = globalMarkerPickType;
+        const lat = event.latlng.lat;
+        const lng = event.latlng.lng;
+        stopGlobalMarkerPick();
+        controlRequest({ action: "addMarker", type, lat, lng })
+            .then(() => addLog(type === "explosion"
+                ? "Глобальная метка Взрыв поставлена"
+                : "Глобальная метка Сбитие поставлена"))
+            .catch(showAdminError);
+    });
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && globalMarkerPickType) stopGlobalMarkerPick();
+    });
     document.getElementById("refreshStateBtn").onclick = function () {
         refreshAndStore().then(() => addLog("Состояние обновлено")).catch(showAdminError);
     };
@@ -5678,7 +6158,6 @@ async function refreshSiteControl() {
     const dynamicMapAdminBtn = document.getElementById("adminToggleDynamicMapBtn");
     const radarSweepAdminBtn = document.getElementById("adminToggleRadarSweepBtn");
     const winterAdminBtn = document.getElementById("adminToggleWinterBtn");
-    const snowfallAdminBtn = document.getElementById("adminToggleSnowfallBtn");
     function syncAdminAnimationButtons() {
         if (dynamicMapAdminBtn) dynamicMapAdminBtn.textContent = "Атмосфера карты: " + (settings.dynamicMap ? "вкл." : "выкл.");
         if (radarSweepAdminBtn) radarSweepAdminBtn.textContent = "Скан радара: " + (settings.radarSweep ? "вкл." : "выкл.");
@@ -5695,17 +6174,11 @@ async function refreshSiteControl() {
     };
     function syncAdminWinterButtons() {
         if (winterAdminBtn) winterAdminBtn.textContent = "Зимняя тема: " + (settings.winterMode ? "вкл." : "выкл.");
-        if (snowfallAdminBtn) snowfallAdminBtn.textContent = "Снегопад: " + (settings.snowfall ? "вкл." : "выкл.");
     }
     if (winterAdminBtn) winterAdminBtn.onclick = function () {
         setWinterMode(!settings.winterMode);
         syncAdminWinterButtons();
         addLog("Зимняя тема " + (settings.winterMode ? "включена" : "выключена"));
-    };
-    if (snowfallAdminBtn) snowfallAdminBtn.onclick = function () {
-        setSnowfallEnabled(!settings.snowfall);
-        syncAdminWinterButtons();
-        addLog("Снегопад " + (settings.snowfall ? "включен" : "выключен"));
     };
     syncAdminAnimationButtons();
     document.getElementById("toggleThemeBtn").onclick = function () {
@@ -6498,7 +6971,7 @@ function initAdminSpawnUI() {
    full → вся Украина по центру → PNG
 ═══════════════════════════════════════════════════════════════ */
 (function initPhoExport() {
-    const WATERMARK_DEFAULT = "Вартовий-Радар";
+    const WATERMARK_DEFAULT = "Фламінго";
     const WATERMARK_ADMIN = "t.me/VartMapPr";
     const CODES = ["pho", "full"];
     let typed = "";
@@ -6684,7 +7157,20 @@ function initAdminSpawnUI() {
         toast("Рисую PNG…", 4000);
         try {
             const dpr = window.devicePixelRatio || 1;
-            const legendH = Math.max(82, Math.min(112, R.h * 0.14));
+            const visibleLegendTemplates = new Set();
+            for (const flyer of flyers) {
+                if (!flyer.marker || !flyer.marker._map) continue;
+                const el = flyer.marker.getElement && flyer.marker.getElement();
+                if (!el) continue;
+                const r = el.getBoundingClientRect();
+                const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+                if (!inView(cx, cy, R, 30)) continue;
+                const tpl = flyer.template || findTemplateByType(flyer.ev && flyer.ev.type);
+                if (tpl) visibleLegendTemplates.add(String(tpl.id || tpl.name || tpl.typeCode));
+            }
+            const legendCols = R.w >= 720 ? 3 : 2;
+            const legendRows = Math.max(1, Math.ceil(visibleLegendTemplates.size / legendCols));
+            const legendH = Math.max(82, Math.min(170, 38 + legendRows * 26));
             const totalH = R.h + legendH;
 
             let S = Math.max(dpr, 2);
@@ -6784,7 +7270,6 @@ function initAdminSpawnUI() {
             });
 
             // 5) объекты (иконки с поворотом + чёрный контур, как на карте)
-            const color = currentObjColorHex();
             const ICON = getObjectIconSizePx();
             // Толщина контура в экранных px (с учётом scale экспорта)
             const outlinePx = 1;
@@ -6801,6 +7286,7 @@ function initAdminSpawnUI() {
                 const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
                 if (!inView(cx, cy, R, 30)) continue;
                 const tpl = f.template || findTemplateByType(f.ev.type);
+                const color = currentObjColorHex(tpl);
                 const im = await loadImg(tpl.img, false);
                 if (!im) continue;
                 let ang = f.angle || 0;
@@ -6886,14 +7372,28 @@ function initAdminSpawnUI() {
                 ctx.font = "800 " + Math.round(Math.max(11, Math.min(14, R.w * 0.012))) + "px Inter, system-ui, sans-serif";
                 ctx.fillText(title, R.x + 14, footerY + 16);
 
-                const items = [
-                    { type: "object", label: translateUiText ? translateUiText("Об'єкт") : "Об'єкт", color: currentObjColorHex() },
-                    { type: "lost", label: translateUiText ? translateUiText("Втрачене позначення") : "Втрачене позначення", color: "#9aa4ae" },
-                    { type: "zone", label: translateUiText ? translateUiText("Зона загрози") : "Зона загрози", color: "#ff667f" },
-                    { type: "red", label: translateUiText ? translateUiText("Червона тривога") : "Червона тривога", color: "#ef4444" },
-                    { type: "yellow", label: translateUiText ? translateUiText("Жовта тривога") : "Жовта тривога", color: "#f4c15d" },
-                    { type: "wm", label: translateUiText ? translateUiText("Водяний знак") : "Водяний знак", color: dark ? "#cbd5e1" : "#64748b" }
-                ];
+                const items = [];
+                const legendTemplates = new Map();
+                for (const flyer of flyers) {
+                    if (!flyer.marker || !flyer.marker._map) continue;
+                    const el = flyer.marker.getElement && flyer.marker.getElement();
+                    if (!el) continue;
+                    const r = el.getBoundingClientRect();
+                    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+                    if (!inView(cx, cy, R, 30)) continue;
+                    const tpl = flyer.template || findTemplateByType(flyer.ev && flyer.ev.type);
+                    if (!tpl) continue;
+                    const key = String(tpl.id || tpl.name || tpl.typeCode);
+                    if (!legendTemplates.has(key)) legendTemplates.set(key, tpl);
+                }
+                for (const tpl of legendTemplates.values()) {
+                    items.push({
+                        type: "target",
+                        label: String(tpl.name || typeLabelFor(tpl) || "Об'єкт"),
+                        color: currentObjColorHex(tpl),
+                        tpl: tpl
+                    });
+                }
                 const cols = R.w >= 720 ? 3 : 2;
                 const gapX = 18;
                 const startX = R.x + 14;
@@ -6904,48 +7404,32 @@ function initAdminSpawnUI() {
                 ctx.font = "600 " + Math.round(Math.max(9, Math.min(12, R.w * 0.011))) + "px Inter, system-ui, sans-serif";
                 ctx.textAlign = "left";
                 ctx.textBaseline = "middle";
-                items.forEach(function (item, i) {
+                for (let i = 0; i < items.length; i++) {
+                    const item = items[i];
                     const col = i % cols;
                     const row = Math.floor(i / cols);
                     const x = startX + col * (colW + gapX);
                     const y = itemYStart + row * itemH + itemH / 2;
                     ctx.save();
-                    if (item.type === "lost") {
-                        ctx.beginPath(); ctx.arc(x + 7, y, 7, 0, Math.PI * 2);
-                        ctx.fillStyle = "rgba(22,27,34,.82)"; ctx.fill();
-                        ctx.strokeStyle = item.color; ctx.lineWidth = 2; ctx.stroke();
-                        ctx.fillStyle = item.color; ctx.font = "800 11px Inter, sans-serif";
-                        ctx.textAlign = "center"; ctx.fillText("×", x + 7, y + 0.5);
-                        ctx.textAlign = "left";
-                    } else if (item.type === "zone") {
-                        ctx.translate(x + 7, y);
-                        ctx.rotate(-Math.PI / 4);
-                        ctx.fillStyle = "rgba(255,102,127,.18)";
-                        ctx.fillRect(-7, -7, 14, 14);
-                        ctx.strokeStyle = item.color; ctx.lineWidth = 2; ctx.strokeRect(-7, -7, 14, 14);
-                    } else if (item.type === "wm") {
-                        ctx.globalAlpha = 0.9;
-                        ctx.fillStyle = item.color;
-                        ctx.font = "800 10px Inter, system-ui, sans-serif";
-                        ctx.textAlign = "center";
-                        ctx.fillText("W", x + 7, y);
-                        ctx.textAlign = "left";
-                    } else {
-                        ctx.beginPath();
-                        ctx.arc(x + 7, y, item.type === "object" ? 7 : 6, 0, Math.PI * 2);
-                        ctx.fillStyle = item.color;
-                        ctx.globalAlpha = item.type === "object" ? 0.95 : 0.82;
-                        ctx.fill();
-                        ctx.strokeStyle = dark ? "#fff" : "#172932";
-                        ctx.lineWidth = 1;
-                        ctx.stroke();
-                        ctx.globalAlpha = 1;
+                    if (item.type === "target") {
+                        const iconSize = 28;
+                        const im = await loadImg(item.tpl.img, false);
+                        if (im) {
+                            const colored = tint(im, item.color, iconSize);
+                            ctx.drawImage(colored, x - 1, y - iconSize / 2, iconSize, iconSize);
+                        } else {
+                            ctx.beginPath();
+                            ctx.arc(x + 13, y, 8, 0, Math.PI * 2);
+                            ctx.fillStyle = item.color;
+                            ctx.fill();
+                        }
                     }
                     ctx.fillStyle = dark ? "#cbd5e1" : "#334155";
                     ctx.textAlign = "left";
                     ctx.textBaseline = "middle";
-                    ctx.fillText(item.label, x + 20, y);
-                });
+                    ctx.fillText(item.label, x + 34, y);
+                    ctx.restore();
+                }
             }
             ctx.restore();
 

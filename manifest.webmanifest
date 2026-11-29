@@ -1,6 +1,6 @@
 {
-  "name": "Вартовий-Радар",
-  "short_name": "Вартовий",
+  "name": "Фламінго",
+  "short_name": "Фламінго",
   "description": "Моніторинг повітряних загроз",
   "start_url": "/",
   "scope": "/",
@@ -22,7 +22,7 @@
       "purpose": "any maskable"
     },
     {
-      "src": "/icon.svg",
+      "src": "/avatar-winter.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"

@@ -4,7 +4,8 @@ const STATE_KEY = "vartovamapradar:site-control";
 const DEFAULT_STATE = {
     closed: false,
     notice: "",
-    closedText: ""
+    closedText: "",
+    markers: []
 };
 
 function getStorageConfig() {
@@ -41,13 +42,22 @@ async function readState(storage) {
 
     const state = typeof stored === "string" ? JSON.parse(stored) : stored;
     if (!state || typeof state.closed !== "boolean"
-        || typeof state.notice !== "string" || typeof state.closedText !== "string") {
+        || typeof state.notice !== "string" || typeof state.closedText !== "string"
+        || (state.markers !== undefined && !Array.isArray(state.markers))) {
         throw new Error("Stored site-control state is invalid");
     }
     return {
         closed: state.closed,
         notice: state.notice.slice(0, 160),
-        closedText: state.closedText.slice(0, 240)
+        closedText: state.closedText.slice(0, 240),
+        markers: Array.isArray(state.markers)
+            ? state.markers.filter(marker =>
+                marker && typeof marker.id === "string"
+                && (marker.type === "explosion" || marker.type === "downed")
+                && Number.isFinite(marker.lat) && Number.isFinite(marker.lng)
+                && (marker.name === undefined || typeof marker.name === "string")
+            ).slice(0, 100)
+            : []
     };
 }
 
@@ -107,6 +117,34 @@ module.exports = async function handler(req, res) {
                 return res.status(400).json({ error: "Closed-page text must be a string of at most 240 characters" });
             }
             update.closedText = body.closedText.trim();
+        }
+        if (body.action === "addMarker") {
+            const markerType = body.type;
+            const lat = Number(body.lat);
+            const lng = Number(body.lng);
+            if (!["explosion", "downed"].includes(markerType)
+                || !Number.isFinite(lat) || !Number.isFinite(lng)
+                || lat < -90 || lat > 90 || lng < -180 || lng > 180) {
+                return res.status(400).json({ error: "Invalid global marker" });
+            }
+            const markers = Array.isArray(state.markers) ? [...state.markers] : [];
+            if (markers.length >= 100) markers.shift();
+            markers.push({
+                id: `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`,
+                type: markerType,
+                lat,
+                lng,
+                name: typeof body.name === "string" ? body.name.trim().slice(0, 120) : "",
+                createdAt: new Date().toISOString()
+            });
+            update.markers = markers;
+        } else if (body.action === "removeMarker") {
+            if (typeof body.id !== "string") {
+                return res.status(400).json({ error: "Marker id is required" });
+            }
+            update.markers = (state.markers || []).filter(marker => marker.id !== body.id);
+        } else if (body.action === "clearMarkers") {
+            update.markers = [];
         }
         if (Object.keys(update).length === 0) {
             return res.status(400).json({ error: "No supported site-control changes provided" });
