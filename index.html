@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#07121b">
-<title>Вартовий-Радар v7.7 — моніторинг повітряних загроз</title>
+<title>Фламинго v7.7 — моніторинг повітряних загроз</title>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1194,7 +1194,7 @@ html[data-theme="light"] .target-block-label { background:rgba(244,251,250,.88);
 <header id="topbar">
   <div class="brand">
     <span class="tb-ws" id="wsStatus" title="Зв'язок із сервером"></span>
-    <span class="brand-name">Вартовий-Радар</span>
+    <span class="brand-name">Фламинго</span>
     <span class="brand-sub">v7.7 · повітряні загрози</span>
   </div>
   <div class="tb-stat"><span class="lbl">цілей</span><span class="val" id="tbTargets">0</span></div>
@@ -1284,7 +1284,7 @@ html[data-theme="light"] .target-block-label { background:rgba(244,251,250,.88);
     <p class="note">Жовтий рівень — дронова небезпека, червоний — ракетна. Дані: alerts.in.ua</p>
 
     <div class="group-title">Водяний знак</div>
-    <div class="row"><label for="watermarkTextInput">Текст позначки</label><input id="watermarkTextInput" class="sel" type="text" maxlength="48" placeholder="Наприклад: Вартовий-Радар" style="max-width:190px"></div>
+    <div class="row"><label for="watermarkTextInput">Текст позначки</label><input id="watermarkTextInput" class="sel" type="text" maxlength="48" placeholder="Наприклад: Фламинго" style="max-width:190px"></div>
     <div class="row"><label>Прозорість знака</label><input type="range" id="watermarkOpacityRange" class="rng" min="5" max="50" value="18" step="1"></div>
     <div class="row"><label>Щільність знака</label><input type="range" id="watermarkDensityRange" class="rng" min="60" max="180" value="100" step="10"></div>
 
@@ -1522,7 +1522,7 @@ const defaultSettings = {
     accentColor: "amber",
     densityMode: "comfortable",
     animationSpeed: 100,
-    watermarkText: "Вартовий-Радар",
+    watermarkText: "Фламинго",
     watermarkOpacity: 18,
     watermarkDensity: 100,
     contrastMode: "normal",
@@ -1600,7 +1600,7 @@ settings.theme = ["dark", "light"].includes(settings.theme) ? settings.theme : "
 settings.accentColor = ["amber", "cyan", "violet", "green"].includes(settings.accentColor) ? settings.accentColor : "amber";
 settings.densityMode = ["comfortable", "compact"].includes(settings.densityMode) ? settings.densityMode : "comfortable";
 settings.animationSpeed = Math.max(60, Math.min(140, Number(settings.animationSpeed) || 100));
-settings.watermarkText = String(settings.watermarkText || "Вартовий-Радар").trim().slice(0, 48) || "Вартовий-Радар";
+settings.watermarkText = String(settings.watermarkText || "Фламинго").trim().slice(0, 48) || "Фламинго";
 settings.watermarkOpacity = Math.max(5, Math.min(50, Number(settings.watermarkOpacity) || 18));
 settings.watermarkDensity = Math.max(60, Math.min(180, Number(settings.watermarkDensity) || 100));
 settings.contrastMode = settings.contrastMode === "high" ? "high" : "normal";
@@ -1715,7 +1715,7 @@ const uiTranslations = {
         "Адміністратор": "Администратор", "Увійти": "Войти", "Сховати": "Скрыть",
         "Показати панель": "Показать панель", "Повернути інтерфейс": "Вернуть интерфейс",
         "цілей": "целей",
-        "Вартовий-Радар v7.7 — моніторинг повітряних загроз": "Вартовий-Радар v7.7 — мониторинг воздушных угроз",
+        "Фламинго v7.7 — моніторинг повітряних загроз": "Фламинго v7.7 — мониторинг воздушных угроз",
         "v7.7 · повітряні загрози": "v7.7 · воздушные угрозы",
         "Зв'язок із сервером": "Связь с сервером", "Сховати інтерфейс": "Скрыть интерфейс",
         "Вибери район, щоб відфільтрувати тривоги.": "Выберите район, чтобы фильтровать тревоги.",
@@ -1798,7 +1798,7 @@ const uiTranslations = {
         "Адміністратор": "Administrator", "Увійти": "Sign in", "Сховати": "Hide",
         "Показати панель": "Show panel", "Повернути інтерфейс": "Restore interface",
         "цілей": "targets",
-        "Вартовий-Радар v7.7 — моніторинг повітряних загроз": "Vartovyi-Radar v7.7 — air threat monitoring",
+        "Фламинго v7.7 — моніторинг повітряних загроз": "Flamingo v7.7 — air threat monitoring",
         "v7.7 · повітряні загрози": "v7.7 · air threats",
         "Зв'язок із сервером": "Server connection", "Сховати інтерфейс": "Hide interface",
         "Вибери район, щоб відфільтрувати тривоги.": "Select a district to filter alerts.",
@@ -1872,7 +1872,7 @@ function translateSubtree(node) {
 }
 function applyInterfaceLanguage() {
     document.documentElement.lang = settings.language;
-    document.title = translateUiText("Вартовий-Радар v7.7 — моніторинг повітряних загроз");
+    document.title = translateUiText("Фламинго v7.7 — моніторинг повітряних загроз");
     const languageSelect = document.getElementById("languageSelect");
     if (languageSelect) languageSelect.value = settings.language;
     translateSubtree(document.body);
@@ -2055,7 +2055,7 @@ const watermarkDensityRange = document.getElementById("watermarkDensityRange");
 if (watermarkTextInput) {
     watermarkTextInput.value = settings.watermarkText;
     watermarkTextInput.addEventListener("input", () => {
-        settings.watermarkText = watermarkTextInput.value.trim().slice(0, 48) || "Вартовий-Радар";
+        settings.watermarkText = watermarkTextInput.value.trim().slice(0, 48) || "Фламинго";
         saveSettings();
     });
 }
@@ -5195,7 +5195,7 @@ async function shareCurrentMapView() {
         url.searchParams.set("names", settings.showNameLabel ? "1" : "0");
         if (navigator.share) {
             try {
-                await navigator.share({ title: "Вартовий-Радар", url: url.href });
+                await navigator.share({ title: "Фламинго", url: url.href });
                 return;
             } catch (error) {
                 if (error && error.name === "AbortError") return;
@@ -6498,7 +6498,7 @@ function initAdminSpawnUI() {
    full → вся Украина по центру → PNG
 ═══════════════════════════════════════════════════════════════ */
 (function initPhoExport() {
-    const WATERMARK_DEFAULT = "Вартовий-Радар";
+    const WATERMARK_DEFAULT = "Фламинго";
     const WATERMARK_ADMIN = "t.me/VartMapPr";
     const CODES = ["pho", "full"];
     let typed = "";
